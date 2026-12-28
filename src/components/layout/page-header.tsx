@@ -26,13 +26,13 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "relative overflow-hidden border-b border-primary/20",
-        isCompact ? "py-6 md:py-8" : "py-12 md:py-16",
+        "relative overflow-hidden border-b border-primary/20 tet:border-b-0",
+        isCompact ? "py-6 md:py-8 tet:py-5" : "py-12 md:py-16 tet:pt-6 tet:pb-0",
         className,
       )}
       style={{
         background:
-          "linear-gradient(135deg, #e8f5c8 0%, #f0fadf 40%, #eaf6d5 100%)",
+          "var(--section-bg, linear-gradient(135deg, #e8f5c8 0%, #f0fadf 40%, #eaf6d5 100%))",
       }}
     >
       <div className="pointer-events-none absolute inset-0 z-0 botanical-leaf-pattern opacity-80" />
@@ -52,7 +52,7 @@ export function PageHeader({
           >
             {title ? (
               <h1
-                className="text-3xl font-bold tracking-tight text-text-primary md:text-4xl lg:text-5xl animate-fade-up"
+                className="text-3xl font-bold tracking-tight text-text-primary md:text-4xl lg:text-5xl animate-fade-up tet:text-primary-dark tet:lg:text-[2.6rem]"
                 style={{ animationDelay: "40ms" }}
               >
                 {title}

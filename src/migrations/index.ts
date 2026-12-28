@@ -7,6 +7,7 @@ import * as migration_20260804_add_packaging_units_collection from './20260804_a
 import * as migration_20260804_add_description_and_attachments from './20260804_add_description_and_attachments';
 import * as migration_20260907_add_is_featured_to_products from './20260907_add_is_featured_to_products';
 import * as migration_20261229_make_product_content_optional from './20261229_make_product_content_optional';
+import * as migration_20261229_add_site_settings_global from './20261229_add_site_settings_global';
 
 export const migrations = [
   {
@@ -53,5 +54,10 @@ export const migrations = [
     up: migration_20261229_make_product_content_optional.up,
     down: migration_20261229_make_product_content_optional.down,
     name: '20261229_make_product_content_optional',
+  },
+  {
+    up: migration_20261229_add_site_settings_global.up,
+    down: migration_20261229_add_site_settings_global.down,
+    name: '20261229_add_site_settings_global',
   },
 ];

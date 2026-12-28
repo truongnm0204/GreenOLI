@@ -1,7 +1,9 @@
 import * as React from "react";
 import Image from "next/image";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
+import { TetPageBanner } from "@/components/tet/tet-page-banner";
 import { cn } from "@/lib/cn";
+import { getActiveTheme } from "@/lib/site-theme";
 
 type ContactHeroProps = {
   title: string;
@@ -10,19 +12,23 @@ type ContactHeroProps = {
   className?: string;
 };
 
-export function ContactHeroSection({
+export async function ContactHeroSection({
   title,
   description,
   breadcrumb,
   className,
 }: ContactHeroProps) {
+  if ((await getActiveTheme()) === "tet") {
+    return <TetPageBanner title={title} description={description} breadcrumb={breadcrumb} />;
+  }
+
   return (
     <section
       className={cn(
         "relative overflow-hidden py-16 lg:py-24 border-b border-primary/20",
         className,
       )}
-      style={{ background: "linear-gradient(135deg, #e8f5c8 0%, #f0fadf 30%, #f7faf2 60%, #eaf6d5 100%)" }}
+      style={{ background: "var(--section-bg, linear-gradient(135deg, #e8f5c8 0%, #f0fadf 30%, #f7faf2 60%, #eaf6d5 100%))" }}
     >
       <div className="absolute inset-0 botanical-leaf-pattern opacity-80 pointer-events-none z-0" />
       {/* Dynamic Background */}

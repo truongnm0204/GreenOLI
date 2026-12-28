@@ -2,14 +2,19 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import Script from "next/script";
 import "@/app/globals.css";
+import "@/app/theme-tet.css";
+import { preload } from "react-dom";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { FloatingSocialPanel } from "@/components/layout/floating-social-panel";
 import { ScrollProgress } from "@/components/layout/scroll-progress";
+import { SiteThemeProvider } from "@/components/theme/site-theme-provider";
 import { GaScripts } from "@/components/analytics/ga-scripts";
 import { SITE_CONFIG } from "@/data/site-config";
 import { getAllCategories } from "@/data/categories";
 import { getAllBrands } from "@/data/brands";
+import { getActiveTheme } from "@/lib/site-theme";
+import { SITE_THEMES } from "@/lib/site-theme-options";
 import { organizationSchema, websiteSchema } from "@/lib/json-ld";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -17,7 +22,11 @@ const beVietnamPro = Be_Vietnam_Pro({
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-be-vietnam-pro",
   display: "swap",
+  // Không preload: giao diện Tết dùng font khác, preload ở đây sẽ tải thừa.
+  preload: false,
 });
+
+const TET_FONTS = ["inter-400", "inter-700", "playfair-400", "playfair-700"];
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
@@ -62,19 +71,32 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#80bc00",
-  width: "device-width",
-  initialScale: 1,
-};
+export async function generateViewport(): Promise<Viewport> {
+  const activeTheme = await getActiveTheme();
+  return {
+    themeColor: SITE_THEMES.find((t) => t.value === activeTheme)?.browserColor,
+    width: "device-width",
+    initialScale: 1,
+  };
+}
 
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [categories, brands] = await Promise.all([
+  const [categories, brands, theme] = await Promise.all([
     getAllCategories(),
     getAllBrands(),
+    getActiveTheme(),
   ]);
+  if (theme === "tet") {
+    for (const font of TET_FONTS) {
+      preload(`/theme/tet/fonts/${font}.woff2`, {
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      });
+    }
+  }
   const navCategories = categories.map((c) => ({
     slug: c.slug,
     name: c.name,
@@ -88,7 +110,7 @@ export default async function RootLayout({
   }));
 
   return (
-    <html lang="vi" className={beVietnamPro.variable}>
+    <html lang="vi" className={beVietnamPro.variable} data-theme={theme}>
       <body className="min-h-screen bg-surface text-text-primary antialiased">
         <a
           href="#main-content"
@@ -97,12 +119,14 @@ export default async function RootLayout({
           Bỏ qua điều hướng, tới nội dung chính
         </a>
         <GaScripts />
+        <SiteThemeProvider theme={theme}>
         <SiteHeader categories={navCategories} brands={navBrands} />
         <main id="main-content" className="pt-[var(--header-h,76px)]" tabIndex={-1}>
           {children}
         </main>
         <SiteFooter categories={navCategories} />
         <FloatingSocialPanel />
+        </SiteThemeProvider>
         <Script
           id="ld-organization"
           type="application/ld+json"

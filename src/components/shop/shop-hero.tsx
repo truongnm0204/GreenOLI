@@ -1,7 +1,9 @@
 import * as React from "react";
 import Image from "next/image";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
+import { TetPageBanner } from "@/components/tet/tet-page-banner";
 import { cn } from "@/lib/cn";
+import { getActiveTheme } from "@/lib/site-theme";
 import { Sparkles } from "lucide-react";
 
 type ShopHeroProps = {
@@ -11,12 +13,16 @@ type ShopHeroProps = {
   className?: string;
 };
 
-export function ShopHeroSection({
+export async function ShopHeroSection({
   title,
   description,
   breadcrumb,
   className,
 }: ShopHeroProps) {
+  if ((await getActiveTheme()) === "tet") {
+    return <TetPageBanner title={title} description={description} breadcrumb={breadcrumb} />;
+  }
+
   return (
     <section
       className={cn(

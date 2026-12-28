@@ -54,19 +54,20 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
 
   return (
     <header
+      data-scrolled={scrolled}
       style={HEADER_HEIGHT_VAR}
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+        "site-header fixed inset-x-0 top-0 z-50 transition-all duration-300",
         scrolled
           ? "bg-white/95 backdrop-blur shadow-ambient border-b-2 border-primary/30"
           : "bg-white/85 backdrop-blur-sm border-b border-primary/20",
       )}
     >
       {/* Utility strip */}
-      <div className="hidden lg:block border-b border-primary/20 bg-primary/8 py-1.5">
+      <div className="site-topbar hidden lg:block border-b border-primary/20 bg-primary/8 py-1.5">
         <div className="container-page flex items-center justify-between">
           <div className="flex flex-wrap items-center gap-4 xl:gap-7">
-            <div className="group flex items-center gap-2 rounded-lg px-2 py-1 transition-all duration-200 hover:bg-white/90 hover:shadow-xs">
+            <div className="topbar-item group flex items-center gap-2 rounded-lg px-2 py-1 transition-all duration-200 hover:bg-white/90 hover:shadow-xs">
               <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary transition-transform duration-200 group-hover:scale-110">
                 <PhoneCall
                   className="size-4 shrink-0 animate-phone-ring transition-transform"
@@ -83,7 +84,7 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
                     Hotline
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-sm font-bold leading-tight text-red-600 tracking-tight">
+                <div className="topbar-value flex items-center gap-1.5 text-sm font-bold leading-tight text-red-600 tracking-tight">
                   {SITE_CONFIG.hotlines.map((h, idx) => (
                     <React.Fragment key={h.tel}>
                       {idx > 0 && <span className="text-red-600/70 font-semibold">-</span>}
@@ -100,7 +101,7 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
               </div>
             </div>
 
-            <div className="group flex items-center gap-2 rounded-lg px-2 py-1 transition-all duration-200 hover:bg-white/90 hover:shadow-xs">
+            <div className="topbar-item group flex items-center gap-2 rounded-lg px-2 py-1 transition-all duration-200 hover:bg-white/90 hover:shadow-xs">
               <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary transition-transform duration-200 group-hover:scale-110">
                 <Truck
                   className="size-4 shrink-0 animate-truck-drive"
@@ -111,7 +112,7 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
                 <span className="text-[11px] font-medium leading-tight text-text-secondary">
                   Giao hàng toàn quốc
                 </span>
-                <span className="text-sm font-bold leading-tight text-red-600 tracking-tight transition-colors group-hover:text-red-700">
+                <span className="topbar-value text-sm font-bold leading-tight text-red-600 tracking-tight transition-colors group-hover:text-red-700">
                   Nhận hàng 24/7
                 </span>
               </div>
@@ -138,7 +139,7 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
       </div>
 
       {/* Main nav */}
-      <div className="container-page flex py-3 min-h-[80px] items-center justify-between">
+      <div className="site-header-row container-page flex py-3 min-h-[80px] items-center justify-between">
         <Link
           href="/"
           className="flex items-center"
@@ -148,7 +149,7 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
             alt="Oli Xanh Logo" 
             width={240} 
             height={84} 
-            className="w-40 lg:w-48 h-auto object-contain"
+            className="w-40 lg:w-48 h-auto object-contain tet:w-36 tet:lg:w-40"
             priority
           />
         </Link>
@@ -169,8 +170,9 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
                 >
                   <Link
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-1 rounded-button px-4 py-2 text-sm font-medium transition-colors",
+                      "site-nav-link flex items-center gap-1 rounded-button px-4 py-2 text-sm font-medium transition-colors",
                       isActive
                         ? "text-primary-dark"
                         : "text-text-primary hover:text-primary-dark",
@@ -233,8 +235,9 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "rounded-button px-4 py-2 text-sm font-medium transition-colors",
+                  "site-nav-link rounded-button px-4 py-2 text-sm font-medium transition-colors",
                   isActive
                     ? "text-primary-dark"
                     : "text-text-primary hover:text-primary-dark",
@@ -275,7 +278,7 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
 
       {/* Mobile drawer */}
       {mobileOpen ? (
-        <div id="mobile-nav" className="lg:hidden border-t border-border-soft animate-fade-up" style={{ animationDuration: "200ms" }}>
+        <div id="mobile-nav" className="lg:hidden max-h-[calc(100dvh-80px)] overflow-y-auto overscroll-contain border-t border-border-soft animate-fade-up" style={{ animationDuration: "200ms" }}>
           <nav className="container-page flex flex-col py-3 gap-1" aria-label="Mobile">
             <div className="px-1 pb-3">
               <ProductSearchField
@@ -288,7 +291,7 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
             </div>
             {/* Mobile hotlines */}
             <div className="px-1 pb-2">
-              <div className="flex items-center gap-2.5 rounded-xl bg-primary/5 p-2.5 border border-primary/15">
+              <div className="site-hotline-card flex items-center gap-2.5 rounded-xl bg-primary/5 p-2.5 border border-primary/15">
                 <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
                   <PhoneCall
                     className="size-3.5 shrink-0 animate-phone-ring"
@@ -350,7 +353,7 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
                   <Link
                     key={c.slug}
                     href={`/cua-hang/${c.slug}`}
-                    className="block rounded-button px-4 py-2-5 text-sm text-text-primary hover:bg-surface-container-low"
+                    className="block rounded-button px-4 py-2.5 text-sm text-text-primary hover:bg-surface-container-low"
                   >
                     {c.name}
                   </Link>
@@ -367,7 +370,7 @@ export function SiteHeader({ categories, brands }: { categories: NavCategory[], 
                       <Link
                         key={b.slug}
                         href={`/cua-hang/hang/${b.slug}`}
-                        className="block rounded-button px-4 py-2-5 text-sm text-text-primary hover:bg-surface-container-low"
+                        className="block rounded-button px-4 py-2.5 text-sm text-text-primary hover:bg-surface-container-low"
                       >
                         {b.name}
                       </Link>

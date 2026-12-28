@@ -31,7 +31,7 @@ export function ProductGrid({
   return (
     <div
       className={cn(
-        "grid gap-5 sm:grid-cols-2 lg:grid-cols-3",
+        "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 tet:grid-cols-2 tet:gap-3 tet:sm:gap-5 tet:lg:grid-cols-3",
         className,
       )}
     >

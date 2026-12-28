@@ -38,7 +38,7 @@ export function IntroSection() {
   };
 
   return (
-    <section className="py-16 md:py-24 relative overflow-hidden" style={{ background: "linear-gradient(180deg, #ffffff 0%, #f3fbe6 60%, #eaf6d5 100%)" }}>
+    <section className="py-16 md:py-24 relative overflow-hidden" style={{ background: "var(--section-bg, linear-gradient(180deg, #ffffff 0%, #f3fbe6 60%, #eaf6d5 100%))" }}>
       {/* Botanical & Floral Leaf Watermark Pattern */}
       <div className="absolute inset-0 floral-leaf-pattern opacity-90 pointer-events-none" />
       <div className="container-page relative z-10">

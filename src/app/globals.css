@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tiện ích `tet:` — chỉ áp dụng khi admin chọn giao diện Tết. */
+@custom-variant tet (&:where([data-theme="tet"], [data-theme="tet"] *));
+
 /* ---------------------------------------------------------------------------
  * Green Oli — "Molecular Precision" design tokens (from Stitch designTheme)
  * Primary green #80BC00, secondary violet #6d43c5, Be Vietnam Pro,
@@ -382,8 +385,7 @@ body {
 .lexical-editor :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, span),
 .ContentEditable__root :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, span),
 .prose :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, span) {
-  font-family: var(--font-be-vietnam-pro), system-ui, -apple-system, "Segoe UI",
-    Roboto, sans-serif !important;
+  font-family: var(--font-sans) !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -537,10 +539,15 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .oli-loader__orbit,
-  .oli-loader__logo,
-  .oli-loader__progress span {
-    animation: none;
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
