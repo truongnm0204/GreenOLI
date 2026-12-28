@@ -288,8 +288,8 @@ export interface Product {
   name: string;
   category: number | Category;
   brand?: (number | null) | Brand;
-  shortDescription: string;
-  longDescription: string;
+  shortDescription?: string | null;
+  longDescription?: string | null;
   /**
    * Kéo thả hoặc chọn ảnh/video mới. File lưu trên máy chủ. "Chọn file đã tải trên máy chủ" chỉ tái dùng file local, không phải Cloudinary. Nhớ Lưu thay đổi.
    */
@@ -305,9 +305,9 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  composition: string;
-  usage: string;
-  warning: string;
+  composition?: string | null;
+  usage?: string | null;
+  warning?: string | null;
   /**
    * Thêm từng quy cách. Nhãn hiển thị tự sinh nếu để trống. Ảnh riêng nếu để trống sẽ dùng ảnh hero.
    */

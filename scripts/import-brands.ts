@@ -7,7 +7,9 @@ import XLSX from "xlsx";
 import { slugify } from "../src/lib/slugify.ts";
 
 const rootDir = process.cwd();
-const excelPath = path.resolve(rootDir, "du-lieu-nhap-cms-oli-day-du.xlsx");
+const excelArgIndex = process.argv.indexOf("--excel");
+const excelArg = excelArgIndex > -1 ? process.argv[excelArgIndex + 1] : undefined;
+const excelPath = path.resolve(rootDir, excelArg || "du-lieu-nhap-cms-oli-day-du.xlsx");
 
 async function main() {
   if (!fs.existsSync(excelPath)) {
@@ -102,7 +104,7 @@ async function main() {
   process.exit(0);
 }
 
-main().catch((err) => {
+await main().catch((err) => {
   console.error("Lỗi:", err);
   process.exit(1);
 });
