@@ -1,6 +1,21 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+/** /cua-hang, /cua-hang/<danh-mục>, /cua-hang/hang/<hãng> */
+const SHOP_LISTING = /^\/cua-hang(?:\/hang)?(?:\/[^/]+)?$/;
+
+/**
+ * Trang danh sách không có bộ lọc -> bản tĩnh `/tat-ca` (ISR, nhẹ CPU hơn nhiều).
+ * Có ?q=, ?page=... thì giữ trang gốc, render theo từng request.
+ */
+function nextOrStaticListing(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  if (search || !SHOP_LISTING.test(pathname)) return NextResponse.next();
+  const url = request.nextUrl.clone();
+  url.pathname = `${pathname}/tat-ca`;
+  return NextResponse.rewrite(url);
+}
+
 /**
  * Security headers for public storefront only.
  * Payload admin + API + static media are excluded — Lexical upload/paste
@@ -25,7 +40,7 @@ export function middleware(request: NextRequest) {
     return passthrough;
   }
 
-  const res = NextResponse.next();
+  const res = nextOrStaticListing(request);
 
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("X-Frame-Options", "SAMEORIGIN");

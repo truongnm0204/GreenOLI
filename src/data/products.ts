@@ -1,7 +1,10 @@
 import type { Where } from "payload";
 import type { Product, PackagingOption } from "@/types/product";
+import { cachedQuery } from "@/lib/data-cache";
 import { getPayloadClient } from "@/lib/payload-client";
 import { mediaUrl, mediaItems, valueList, relSlug } from "@/lib/map-helpers";
+import { getAllBrands } from "@/data/brands";
+import { getAllCategories } from "@/data/categories";
 import {
   SHOP_PAGE_SIZE,
   normalizeSearchTerm,
@@ -129,65 +132,55 @@ const toProduct = (doc: ProductDoc): Product => ({
   })),
 });
 
-export const getAllProducts = async (): Promise<Product[]> => {
+/**
+ * Query cho danh sách/card: chỉ populate 1 cấp và bỏ bài giới thiệu + tài liệu
+ * (nặng, chỉ trang chi tiết dùng).
+ */
+const LIST_QUERY = {
+  collection: "products",
+  depth: 1,
+  select: { description: false, attachments: false },
+} as const;
+
+export const getAllProducts = cachedQuery("getAllProducts", ["products"], async (): Promise<Product[]> => {
   const payload = await getPayloadClient();
   const { docs } = await payload.find({
-    collection: "products",
+    ...LIST_QUERY,
     limit: 200,
-    depth: 2,
     sort: "createdAt",
   });
   return (docs as ProductDoc[]).map(toProduct);
-};
+});
 
 /**
  * Lấy danh sách sản phẩm nổi bật:
  * Ưu tiên các sản phẩm có `isFeatured: true`.
  * Nếu chưa đủ `limit`, tự động bù thêm sản phẩm mới nhất để luôn hiển thị đủ.
  */
-export const getFeaturedProducts = async (limit = 6): Promise<Product[]> => {
-  try {
-    const payload = await getPayloadClient();
+export const getFeaturedProducts = cachedQuery("getFeaturedProducts", ["products"], async (
+  limit: number,
+): Promise<Product[]> => {
+  const payload = await getPayloadClient();
 
-    // 1. Lấy sản phẩm có isFeatured = true
-    const { docs: featuredDocs } = await payload.find({
-      collection: "products",
-      where: { isFeatured: { equals: true } },
-      limit,
-      depth: 2,
-      sort: "-createdAt",
-    });
+  const { docs: featured } = await payload.find({
+    ...LIST_QUERY,
+    where: { isFeatured: { equals: true } },
+    limit,
+    sort: "-createdAt",
+  });
+  const products = (featured as ProductDoc[]).map(toProduct);
+  if (products.length >= limit) return products;
 
-    const featuredProducts = (featuredDocs as ProductDoc[]).map(toProduct);
+  const { docs: recent } = await payload.find({
+    ...LIST_QUERY,
+    where: { slug: { not_in: products.map((p) => p.slug) } },
+    limit: limit - products.length,
+    sort: "-createdAt",
+  });
+  return [...products, ...(recent as ProductDoc[]).map(toProduct)];
+});
 
-    // 2. Nếu chưa đủ limit, bù thêm các sản phẩm mới nhất
-    if (featuredProducts.length < limit) {
-      const existingSlugs = new Set(featuredProducts.map((p) => p.slug));
-
-      const { docs: recentDocs } = await payload.find({
-        collection: "products",
-        limit: limit + 5,
-        depth: 2,
-        sort: "-createdAt",
-      });
-
-      for (const doc of recentDocs as ProductDoc[]) {
-        if (!existingSlugs.has(doc.slug)) {
-          featuredProducts.push(toProduct(doc));
-          existingSlugs.add(doc.slug);
-          if (featuredProducts.length >= limit) break;
-        }
-      }
-    }
-
-    return featuredProducts;
-  } catch (err) {
-    console.error("Lỗi khi lấy sản phẩm nổi bật (getFeaturedProducts):", err);
-    return [];
-  }
-};
-
-export const getProductBySlug = async (
+export const getProductBySlug = cachedQuery("getProductBySlug", ["products"], async (
   slug: string,
 ): Promise<Product | undefined> => {
   const payload = await getPayloadClient();
@@ -207,35 +200,7 @@ export const getProductBySlug = async (
     product.description = await hydrateDescriptionUploads(product.description);
   }
   return product;
-};
-
-export const getProductsByCategory = async (
-  categorySlug: string,
-): Promise<Product[]> => {
-  const payload = await getPayloadClient();
-  const { docs } = await payload.find({
-    collection: "products",
-    where: { "category.slug": { equals: categorySlug } },
-    limit: 200,
-    depth: 2,
-    sort: "createdAt",
-  });
-  return (docs as ProductDoc[]).map(toProduct);
-};
-
-export const getProductsByBrand = async (
-  brandSlug: string,
-): Promise<Product[]> => {
-  const payload = await getPayloadClient();
-  const { docs } = await payload.find({
-    collection: "products",
-    where: { "brand.slug": { equals: brandSlug } },
-    limit: 200,
-    depth: 2,
-    sort: "createdAt",
-  });
-  return (docs as ProductDoc[]).map(toProduct);
-};
+});
 
 export type RelatedProductsResult = {
   products: Product[];
@@ -249,42 +214,42 @@ export type RelatedProductsResult = {
  * 2) bù bằng cùng category
  * 3) loại chính nó, dedupe, giới hạn limit
  */
-export const getRelatedProducts = async (
+export const getRelatedProducts = cachedQuery("getRelatedProducts", ["products"], async (
   slug: string,
-  limit = 4,
+  limit: number,
 ): Promise<RelatedProductsResult> => {
   const current = await getProductBySlug(slug);
   if (!current) return { products: [], hasSameBrand: false };
 
-  const picked: Product[] = [];
-  const seen = new Set<string>([slug]);
-  let sameBrandCount = 0;
-
-  const pushMany = (list: Product[], fromBrand: boolean) => {
-    for (const p of list) {
-      if (seen.has(p.slug)) continue;
-      seen.add(p.slug);
-      picked.push(p);
-      if (fromBrand) sameBrandCount += 1;
-      if (picked.length >= limit) break;
-    }
+  const payload = await getPayloadClient();
+  const findOthers = async (where: Where, excludeSlugs: string[], max: number) => {
+    const { docs } = await payload.find({
+      ...LIST_QUERY,
+      where: { and: [where, { slug: { not_in: excludeSlugs } }] },
+      limit: max,
+      sort: "createdAt",
+    });
+    return (docs as ProductDoc[]).map(toProduct);
   };
 
-  if (current.brand) {
-    const sameBrand = await getProductsByBrand(current.brand);
-    pushMany(sameBrand, true);
-  }
-
-  if (picked.length < limit && current.category) {
-    const sameCategory = await getProductsByCategory(current.category);
-    pushMany(sameCategory, false);
-  }
+  const sameBrand = current.brand
+    ? await findOthers({ "brand.slug": { equals: current.brand } }, [slug], limit)
+    : [];
+  const missing = limit - sameBrand.length;
+  const sameCategory =
+    missing > 0 && current.category
+      ? await findOthers(
+          { "category.slug": { equals: current.category } },
+          [slug, ...sameBrand.map((p) => p.slug)],
+          missing,
+        )
+      : [];
 
   return {
-    products: picked.slice(0, limit),
-    hasSameBrand: sameBrandCount > 0,
+    products: [...sameBrand, ...sameCategory],
+    hasSameBrand: sameBrand.length > 0,
   };
-};
+});
 
 export type FindProductsInput = {
   q?: string;
@@ -351,42 +316,34 @@ function buildFindWhere(
   return { and };
 }
 
-/**
- * Server-side catalog query: search + category + brand + sort + pagination.
- * Does not load the full catalog client-side.
- * Tags path (`tags.value`) is attempted first; on query failure falls back to
- * name + shortDescription only so listing never hard-fails.
- */
-export const findProducts = async (
-  input: FindProductsInput = {},
-): Promise<FindProductsResult> => {
-  const pageSize =
-    input.pageSize && input.pageSize > 0
-      ? Math.floor(input.pageSize)
-      : SHOP_PAGE_SIZE;
-  const page =
-    input.page && input.page > 0 ? Math.floor(input.page) : 1;
-  const sort = payloadSortFromShopSort(input.sort ?? "newest");
-  const searchTerm = normalizeSearchTerm(input.q);
-  const categorySlug = input.categorySlug?.trim() || undefined;
-  const brandSlug = input.brandSlug?.trim() || undefined;
+/** Tham số đã chuẩn hoá, cũng là khóa cache. */
+type CatalogQuery = {
+  searchTerm: string;
+  categorySlug?: string;
+  brandSlug?: string;
+  page: number;
+  pageSize: number;
+  sort: ShopSort;
+};
 
+const queryCatalog = async ({
+  searchTerm,
+  categorySlug,
+  brandSlug,
+  page,
+  pageSize,
+  sort,
+}: CatalogQuery): Promise<FindProductsResult> => {
   const payload = await getPayloadClient();
 
-  const runFind = async (includeTags: boolean) => {
-    const where = buildFindWhere(
-      { searchTerm, categorySlug, brandSlug },
-      includeTags,
-    );
-    return payload.find({
-      collection: "products",
-      where,
+  const runFind = async (includeTags: boolean) =>
+    payload.find({
+      ...LIST_QUERY,
+      where: buildFindWhere({ searchTerm, categorySlug, brandSlug }, includeTags),
       limit: pageSize,
       page,
-      depth: 2,
-      sort,
+      sort: payloadSortFromShopSort(sort),
     });
-  };
 
   let result;
   try {
@@ -407,4 +364,42 @@ export const findProducts = async (
     totalDocs: result.totalDocs ?? 0,
     totalPages: result.totalPages ?? 0,
   };
+};
+
+const queryCatalogCached = cachedQuery("queryCatalog", ["products"], queryCatalog);
+
+const MAX_CACHED_PAGE = 50;
+
+/** Chỉ cache tổ hợp có thật; từ khóa và slug/trang tùy ý trên URL sẽ làm đầy đĩa. */
+const isCacheable = async (query: CatalogQuery): Promise<boolean> => {
+  if (query.searchTerm || query.page > MAX_CACHED_PAGE) return false;
+  const [categories, brands] = await Promise.all([getAllCategories(), getAllBrands()]);
+  return (
+    (!query.categorySlug || categories.some((c) => c.slug === query.categorySlug)) &&
+    (!query.brandSlug || brands.some((b) => b.slug === query.brandSlug))
+  );
+};
+
+/**
+ * Server-side catalog query: search + category + brand + sort + pagination.
+ * Does not load the full catalog client-side.
+ * Tags path (`tags.value`) is attempted first; on query failure falls back to
+ * name + shortDescription only so listing never hard-fails.
+ */
+export const findProducts = async (
+  input: FindProductsInput = {},
+): Promise<FindProductsResult> => {
+  const query: CatalogQuery = {
+    searchTerm: normalizeSearchTerm(input.q),
+    categorySlug: input.categorySlug?.trim() || undefined,
+    brandSlug: input.brandSlug?.trim() || undefined,
+    page: input.page && input.page > 0 ? Math.floor(input.page) : 1,
+    pageSize:
+      input.pageSize && input.pageSize > 0
+        ? Math.floor(input.pageSize)
+        : SHOP_PAGE_SIZE,
+    sort: input.sort ?? "newest",
+  };
+
+  return (await isCacheable(query)) ? queryCatalogCached(query) : queryCatalog(query);
 };

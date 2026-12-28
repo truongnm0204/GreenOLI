@@ -10,10 +10,12 @@ import { Partners } from "./partners";
 import { Gallery } from "./gallery";
 import { Leads } from "./leads";
 import { Brands } from "./brands";
+import { withContentRevalidation } from "@/lib/revalidate-content";
 
 /**
  * Danh sách toàn bộ collections nạp vào Payload.
  * Media = kho file ảnh/video local (ẩn menu). Không còn documents/attachments.
+ * Lưu/xóa nội dung sẽ xóa cache trang public tương ứng.
  */
 export const collections = [
   Users,
@@ -28,4 +30,4 @@ export const collections = [
   Gallery,
   Leads,
   Brands,
-];
+].map(withContentRevalidation);

@@ -6,7 +6,17 @@ const nextConfig: NextConfig = {
   // works at container boot. Do not set output:"standalone" unless the image
   // CMD switches to `node server.js` and still ships a Payload CLI path.
   serverExternalPackages: ["sharp"],
+  poweredByHeader: false,
+  // Trên VPS Caddy đã nén, đặt NEXT_COMPRESS=false để Node không nén lặp lại.
+  compress: process.env.NEXT_COMPRESS !== "false",
   images: {
+    formats: ["image/avif", "image/webp"],
+    // Mặc định 60 giây khiến ảnh bị mã hoá lại liên tục. 1 ngày: đủ lâu để đỡ CPU,
+    // đủ ngắn khi admin thay ảnh trùng tên file.
+    minimumCacheTTL: 86_400,
+    // Chặn việc tạo vô số biến thể (?x=1..N, q=1..100) làm đầy đĩa và tốn CPU.
+    qualities: [75, 100],
+    localPatterns: [{ pathname: "/**", search: "" }],
     remotePatterns: [
       // Stitch placeholder seed images we use during UI phase.
       { protocol: "https", hostname: "picsum.photos" },

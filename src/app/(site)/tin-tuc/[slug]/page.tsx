@@ -23,6 +23,9 @@ type Params = { slug: string };
 export const revalidate = 300;
 export const dynamicParams = true;
 
+/** Không dựng sẵn trang nào lúc build; mỗi trang được dựng ở lượt xem đầu rồi cache (ISR). */
+export const generateStaticParams = async (): Promise<Params[]> => [];
+
 export async function generateMetadata({
   params,
 }: {

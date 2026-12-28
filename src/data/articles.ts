@@ -1,4 +1,5 @@
 import type { Article, ArticleBody } from "@/types/article";
+import { cachedQuery } from "@/lib/data-cache";
 import { getPayloadClient } from "@/lib/payload-client";
 import { mediaUrl, valueList } from "@/lib/map-helpers";
 
@@ -12,7 +13,7 @@ type ArticleDoc = {
   slug: string;
   title: string;
   excerpt: string;
-  body: ArticleBody;
+  body?: ArticleBody;
   coverImage: unknown;
   publishedAt: string;
   author: string;
@@ -25,7 +26,7 @@ const toArticle = (doc: ArticleDoc): Article => ({
   slug: doc.slug,
   title: doc.title,
   excerpt: doc.excerpt,
-  body: doc.body,
+  body: doc.body ?? {},
   coverImage: mediaUrl(doc.coverImage),
   publishedAt: doc.publishedAt,
   author: doc.author,
@@ -34,18 +35,20 @@ const toArticle = (doc: ArticleDoc): Article => ({
   tags: valueList(doc.tags),
 });
 
-export const getAllArticles = async (): Promise<Article[]> => {
+export const getAllArticles = cachedQuery("getAllArticles", ["articles"], async (): Promise<Article[]> => {
   const payload = await getPayloadClient();
   const { docs } = await payload.find({
     collection: "articles",
     limit: 200,
     depth: 1,
+    // Trang danh sách không cần nội dung bài.
+    select: { body: false },
     sort: "-publishedAt",
   });
   return (docs as ArticleDoc[]).map(toArticle);
-};
+});
 
-export const getArticleBySlug = async (
+export const getArticleBySlug = cachedQuery("getArticleBySlug", ["articles"], async (
   slug: string,
 ): Promise<Article | undefined> => {
   const payload = await getPayloadClient();
@@ -57,7 +60,7 @@ export const getArticleBySlug = async (
   });
   const doc = docs[0] as ArticleDoc | undefined;
   return doc ? toArticle(doc) : undefined;
-};
+});
 
 export const getFeaturedArticle = async (): Promise<Article | undefined> => {
   const all = await getAllArticles();

@@ -37,26 +37,10 @@ ENV PAYLOAD_SECRET=$PAYLOAD_SECRET
 ENV DATABASE_URI=$DATABASE_URI
 ENV NEXT_PUBLIC_SERVER_URL=$NEXT_PUBLIC_SERVER_URL
 
-# Docker image build has no Postgres. Site layout fetches CMS data at
-# prerender time — inject force-dynamic for this build only so next build
-# skips DB-backed prerender. Source on host is unchanged.
-RUN node --input-type=module -e "\
-import fs from 'node:fs';\
-const f='src/app/(site)/layout.tsx';\
-let s=fs.readFileSync(f,'utf8');\
-if (!s.includes(\"export const dynamic = 'force-dynamic'\")) {\
-  s=s.replace(\
-    'export const viewport:',\
-    \"// injected by Dockerfile for DB-less image builds\\nexport const dynamic = 'force-dynamic';\\n\\nexport const viewport:\"\
-  );\
-  fs.writeFileSync(f,s);\
-  console.log('Injected force-dynamic into', f);\
-} else {\
-  console.log('force-dynamic already present in', f);\
-}\
-"
-
-RUN npm run build
+# Docker image build has no Postgres: CMS queries return empty during this build only,
+# then the empty prerendered pages are deleted so the first request renders them from
+# the real DB and caches them (ISR).
+RUN BUILD_WITHOUT_DB=1 npm run build && node docker/remove-dbless-prerender.mjs
 
 # ---- runner ----
 FROM base AS runner
@@ -87,6 +71,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/next.config.ts ./next.config.ts
 COPY --from=builder --chown=nextjs:nodejs /app/tsconfig.json ./tsconfig.json
 COPY --from=builder --chown=nextjs:nodejs /app/next-env.d.ts ./next-env.d.ts
 
+COPY --chown=nextjs:nodejs docker/warm-cache.mjs ./docker/warm-cache.mjs
 COPY docker/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
   && chown nextjs:nodejs /usr/local/bin/docker-entrypoint.sh

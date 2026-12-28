@@ -5,6 +5,9 @@ import { getAllBrands } from "@/data/brands";
 import { getAllProducts } from "@/data/products";
 import { getAllArticles } from "@/data/articles";
 
+// Next 15 không xóa cache route handler theo tag, nên nội dung mới vào sitemap sau tối đa 5 phút.
+export const revalidate = 300;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_CONFIG.url;
   const now = new Date();
@@ -17,23 +20,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/lien-he`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
   ];
 
-  // During Docker image build there is often no reachable Postgres.
-  // Fall back to static routes only so `next build` can complete; runtime
-  // ISR/on-demand generation still serves full dynamic content.
-  let allCategories: Awaited<ReturnType<typeof getAllCategories>> = [];
-  let allBrands: Awaited<ReturnType<typeof getAllBrands>> = [];
-  let allProducts: Awaited<ReturnType<typeof getAllProducts>> = [];
-  let allArticles: Awaited<ReturnType<typeof getAllArticles>> = [];
-  try {
-    [allCategories, allBrands, allProducts, allArticles] = await Promise.all([
-      getAllCategories(),
-      getAllBrands(),
-      getAllProducts(),
-      getAllArticles(),
-    ]);
-  } catch {
-    return STATIC;
-  }
+  const [allCategories, allBrands, allProducts, allArticles] = await Promise.all([
+    getAllCategories(),
+    getAllBrands(),
+    getAllProducts(),
+    getAllArticles(),
+  ]);
 
   const categories: MetadataRoute.Sitemap = allCategories.map((c) => ({
     url: `${base}/cua-hang/${c.slug}`,

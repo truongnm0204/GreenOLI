@@ -1,0 +1,2 @@
+# Script chạy trong container Linux: checkout trên Windows cũng phải giữ LF.
+*.sh text eol=lf

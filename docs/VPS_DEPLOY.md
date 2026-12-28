@@ -143,6 +143,22 @@ POSTGRES_DB=greenoli
 PAYLOAD_SECRET=<hex-64-ky-tu>
 ```
 
+**Mail form tư vấn** (bỏ trống thì form vẫn lưu lead, chỉ không gửi mail):
+
+```env
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=<tai-khoan-gui>
+SMTP_PASS=<app-password>
+MAIL_FROM="Oli Xanh <tai-khoan-gui>"
+MAIL_ADMIN_TO=<email-quan-ly>
+```
+
+- Đổi email quản lý không cần sửa `.env`: vào `/admin` > **Hệ thống** > **Cài đặt mail**.
+- Tên biến cũ `SMTP_FROM`, `LEAD_NOTIFY_EMAIL` vẫn dùng được.
+- Đổi `.env` xong chạy `docker compose -f docker-compose.vps.yml up -d web`.
+- Gửi bằng email domain riêng: cấu hình SPF và DKIM ở nhà cung cấp mail để không vào spam.
+
 Sinh secret nhanh trên VPS:
 
 ```bash
@@ -212,10 +228,10 @@ docker compose -f docker-compose.vps.yml exec -T postgres \
 
 Nếu lỗi role/owner: dump đã `--no-owner --no-acl` nên thường ổn với user `greenoli`.
 
-Sau restore, restart web (cache / connection):
+Sau restore, **tạo lại** container web để bỏ cache trang cũ (`restart` không xóa cache):
 
 ```bash
-docker compose -f docker-compose.vps.yml restart web
+docker compose -f docker-compose.vps.yml up -d --force-recreate web
 ```
 
 ### 5.3. Copy media + documents (file vật lý)
@@ -236,6 +252,8 @@ docker compose -f docker-compose.vps.yml cp /tmp/media/. web:/app/public/media/
 docker compose -f docker-compose.vps.yml cp /tmp/documents/. web:/app/public/documents/
 docker compose -f docker-compose.vps.yml exec web sh -c "ls -la /app/public/media | head"
 ```
+
+Copy xong, tạo lại web để làm nóng cache ảnh: `docker compose -f docker-compose.vps.yml up -d --force-recreate web`.
 
 **Cách B — rsync vào volume path** (nếu biết mountpoint `docker volume inspect`).
 
@@ -261,10 +279,28 @@ docker compose -f docker-compose.vps.yml exec web npx payload create-user
 ```bash
 cd /opt/greenoli
 git pull
+docker compose -f docker-compose.vps.yml pull caddy   # Caddyfile cần Caddy 2 bản mới (đã test 2.11)
 docker compose -f docker-compose.vps.yml up -d --build
+docker compose -f docker-compose.vps.yml restart caddy # nạp lại Caddyfile
 ```
 
 Đổi `NEXT_PUBLIC_SERVER_URL` / domain → **bắt buộc rebuild** web.
+
+---
+
+## 7b. Cache và tải
+
+- Trang public được cache (ISR). Lưu nội dung trong `/admin` là trang liên quan cập nhật ở lần tải kế tiếp.
+- Sửa dữ liệu **ngoài** CMS (import bằng script, SQL): cache tự hết hạn sau vài phút; muốn thấy ngay thì chạy
+  `docker compose -f docker-compose.vps.yml up -d --force-recreate web`.
+- `sitemap.xml` cập nhật chậm hơn, tối đa khoảng 5 phút.
+- Sau khi khởi động, web tự tạo sẵn trang và ảnh AVIF trong vài phút (log `[warm-cache]`), CPU cao lúc này là bình thường.
+- Copy file media đè lên ảnh **trùng tên**: xóa ảnh đã tối ưu rồi tạo lại web:
+  `docker compose -f docker-compose.vps.yml exec web sh -c "rm -rf /app/.next/cache/images/*"`.
+- Bot quét URL rác có thể làm cache lớn dần. Xem: `docker compose -f docker-compose.vps.yml exec web du -sh /app/.next`; dọn bằng `--force-recreate web`.
+- Nếu sau này bật proxy Cloudflare (mây cam) trước Caddy, phải khai báo `trusted_proxies` trong Caddyfile; nếu không, giới hạn 5 lần gửi form/phút sẽ tính chung cho nhiều khách.
+- Giới hạn RAM (VPS 8GB): web 3GB, Postgres 1GB, Caddy 256MB. Xem thực tế: `docker stats`.
+- Đo tải: `k6 run -e BASE_URL=https://<domain-staging> scripts/load-test/storefront.k6.js` (100 người đồng thời).
 
 ---
 

@@ -7,10 +7,23 @@
 }
 
 http://{$SITE_ADDRESS:greenoli.id.vn}, https://{$SITE_ADDRESS:greenoli.id.vn} {
-	encode gzip zstd
+	encode zstd gzip
+
+	# Ảnh/tài liệu upload và file trong public/ (logo, hero...): trình duyệt giữ 1 ngày.
+	# Không đặt immutable vì admin có thể thay file trùng tên.
+	# /_next/static và /_next/image: Next tự đặt Cache-Control phù hợp.
+	@files {
+		path /api/media/file/* /api/documents/file/* /images/* /*.png /*.jpg /*.svg /*.webp /*.ico
+		not path /_next/* /admin/*
+	}
+	header @files {
+		Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+		match status 200 206 304
+	}
 
 	# Next.js + Payload (container name / service: web)
 	reverse_proxy web:3000
+
 
 	header {
 		# Basic hardening (safe defaults)
