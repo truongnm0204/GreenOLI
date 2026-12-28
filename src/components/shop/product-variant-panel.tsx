@@ -83,7 +83,7 @@ export function ProductVariantPanel({ product, categoryName }: Props) {
   const catalogue = product.attachments?.find((a) => a.type === "catalogue");
 
   return (
-    <div className="container-page relative z-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
+    <div className="container-page relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
       <MotionWrapper delay={0.05} direction="up" className="lg:col-span-6">
         <div className="sticky top-28 z-10 overflow-hidden rounded-3xl shadow-ambient-lg hover-card-effect">
           <ProductGallery

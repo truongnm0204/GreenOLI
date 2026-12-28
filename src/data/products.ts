@@ -267,16 +267,19 @@ export type FindProductsResult = {
   totalPages: number;
 };
 
+/** Mỗi từ là một điều kiện ILIKE: chặn chuỗi tìm quá dài làm nặng truy vấn. */
+const MAX_SEARCH_WORDS = 10;
+
 function buildFindWhere({ searchTerm, categorySlug, brandSlug }: CatalogQuery): Where | undefined {
   const and: Where[] = [];
 
   if (categorySlug) and.push({ "category.slug": { equals: categorySlug } });
   if (brandSlug) and.push({ "brand.slug": { equals: brandSlug } });
   // Tên + mô tả ngắn + thẻ, không dấu: "chuot" cũng ra "Diệt Chuột".
-  if (searchTerm) {
+  // Phải có đủ mọi từ nhưng không cần liền nhau: "icon syngenta" khớp tên + thẻ hãng.
+  for (const word of foldSearchText(searchTerm).split(/\s+/).filter(Boolean).slice(0, MAX_SEARCH_WORDS)) {
     // % và _ là ký tự đại diện của ILIKE: tìm đúng như người dùng gõ.
-    const term = foldSearchText(searchTerm).replace(/[\\%_]/g, "\\$&");
-    and.push({ searchText: { contains: term } });
+    and.push({ searchText: { contains: word.replace(/[\\%_]/g, "\\$&") } });
   }
 
   return and.length ? { and } : undefined;

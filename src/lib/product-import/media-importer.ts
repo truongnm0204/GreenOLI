@@ -6,6 +6,7 @@ import sharp from "sharp";
 
 import { slugify } from "../slugify.ts";
 import { baseName, type ImageSource } from "./image-source.ts";
+import { isSamePicture } from "./same-picture.ts";
 
 const MAX_DIMENSION = 1600;
 const WEBP_QUALITY = 82;
@@ -64,8 +65,9 @@ export function createMediaImporter(payload: Payload, images: ImageSource, dryRu
 
     const file = { data, mimetype: "image/webp", name: target, size: data.length };
     const existing = await findExisting(target);
-    if (existing && fs.existsSync(path.join(mediaDir, target))) {
-      if (existing.filesize !== data.length) {
+    const existingPath = path.join(mediaDir, target);
+    if (existing && fs.existsSync(existingPath)) {
+      if (!(await isSamePicture(fs.readFileSync(existingPath), data))) {
         warnings.push(`Ảnh "${target}" đã có trong CMS với nội dung khác, đang giữ ảnh cũ. Muốn thay thì đổi tên file ảnh.`);
       }
       stats.reused += 1;
