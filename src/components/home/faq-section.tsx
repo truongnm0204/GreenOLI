@@ -9,21 +9,16 @@ import { Button } from "@/components/ui/button";
 export function FaqSection() {
   return (
     <section
-      className="bg-surface-container-low/40 py-16 md:py-24"
+      className="pt-12 md:pt-16"
       aria-labelledby="faq-heading"
     >
       <div className="container-page">
-        <div id="faq-heading">
-          <SectionHeader
-            eyebrow="Hỗ trợ"
-            title="Câu hỏi thường gặp"
-            align="center"
-            className="mb-4 md:mb-6"
-          />
-        </div>
-        <p className="mx-auto mb-10 max-w-2xl text-center text-text-muted md:mb-12">
-          Một số thắc mắc phổ biến về sản phẩm, tư vấn và hợp tác với Oli Xanh.
-        </p>
+        <SectionHeader
+          id="faq-heading"
+          title="Câu hỏi thường gặp"
+          description="Một số thắc mắc phổ biến về sản phẩm, tư vấn và hợp tác với Oli Xanh."
+          align="center"
+        />
 
         <div className="mx-auto max-w-3xl space-y-3">
           {HOME_FAQS.map((item, idx) => (
@@ -55,9 +50,9 @@ export function FaqSection() {
         <MotionWrapper
           delay={0.1}
           direction="up"
-          className="mt-10 flex justify-center"
+          className="mt-8 flex justify-center"
         >
-          <Button href="/lien-he" size="lg" className="font-bold">
+          <Button href="/lien-he">
             Vẫn cần tư vấn? Liên hệ ngay
           </Button>
         </MotionWrapper>

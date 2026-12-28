@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { ProductSearchField } from "@/components/shop/product-search-field";
 import { CatalogResults } from "@/components/shop/catalog-results";
-import { ShopHeroSection } from "@/components/shop/shop-hero";
-import { MotionWrapper } from "@/components/ui/motion-wrapper";
+import { PageHeader } from "@/components/layout/page-header";
+import { BrandGrid } from "@/components/shop/brand-grid";
+import { CategoryGrid } from "@/components/shop/category-grid";
+import { SectionHeader } from "@/components/ui/section-header";
 import { ShopTabs } from "@/components/shop/shop-tabs";
 import { getAllCategories } from "@/data/categories";
 import { getAllBrands } from "@/data/brands";
@@ -87,13 +89,13 @@ export default async function ShopPage({
 
     return (
       <>
-        <ShopHeroSection
+        <PageHeader
           title="Cửa Hàng Oli Xanh"
           description="Tìm kiếm và lọc sản phẩm theo danh mục, hãng sản xuất."
           breadcrumb={[{ label: "Cửa hàng", href: "/cua-hang" }, { label: heading }]}
         />
 
-        <section className="container-page py-12 md:py-16 relative">
+        <section className="container-page py-8 md:py-12">
           <CatalogResults
             query={query}
             products={result.products}
@@ -130,60 +132,37 @@ export default async function ShopPage({
     );
   }
 
-  const featured = await getFeaturedProducts(6);
+  const featured = await getFeaturedProducts(8);
 
   return (
     <>
-      <ShopHeroSection
+      <PageHeader
         title="Cửa Hàng Oli Xanh"
         description="Toàn bộ sản phẩm chính hãng từ các thương hiệu hàng đầu thế giới."
         breadcrumb={[{ label: "Cửa hàng" }]}
       />
 
-      <section className="container-page pt-10 pb-4 md:pt-12 relative z-10">
-        <MotionWrapper delay={0.05} direction="up" className="max-w-xl">
-          <p className="text-primary-dark font-bold text-sm uppercase tracking-widest mb-3">
-            Tìm sản phẩm
-          </p>
-          <ProductSearchField
-            action="/cua-hang"
-            placeholder="Nhập tên sản phẩm, mô tả hoặc thẻ…"
-            ariaLabel="Tìm kiếm sản phẩm trong cửa hàng"
-            id="shop-hub-search"
-          />
-        </MotionWrapper>
+      <section className="container-page pt-6">
+        <ProductSearchField
+          placeholder="Nhập tên sản phẩm, mô tả hoặc thẻ…"
+          ariaLabel="Tìm kiếm sản phẩm trong cửa hàng"
+          id="shop-hub-search"
+          className="max-w-xl"
+        />
       </section>
 
-      <section className="container-page py-16 md:py-24 relative overflow-hidden">
-        <div className="bg-blob bg-blob-primary w-[300px] h-[300px] top-1/4 -right-20 opacity-20" />
-        <MotionWrapper delay={0.1} direction="up" className="max-w-2xl mb-12 relative z-10">
-          <p className="text-primary-dark font-bold text-sm uppercase tracking-widest mb-4">
-            Danh mục & Hãng sản xuất
-          </p>
-          <h2 className="font-bold text-3xl md:text-4xl text-text-primary">
-            Chọn danh mục phù hợp với nhu cầu của bạn
-          </h2>
-        </MotionWrapper>
-        <div className="relative z-10">
-          <ShopTabs categories={categories} brands={brands} />
-        </div>
+      <section className="container-page pt-8 md:pt-12">
+        <ShopTabs
+          tabs={[
+            { label: "Theo mục đích sử dụng", content: <CategoryGrid categories={categories} /> },
+            { label: "Theo hãng", content: <BrandGrid brands={brands} /> },
+          ]}
+        />
       </section>
 
-      <section className="bg-surface-light py-16 md:py-24 relative overflow-hidden">
-        <div className="bg-blob bg-blob-secondary w-[400px] h-[400px] top-0 -left-32 opacity-10" />
-        <div className="container-page relative z-10">
-          <MotionWrapper delay={0.1} direction="up" className="max-w-2xl mb-12">
-            <p className="text-primary-dark font-bold text-sm uppercase tracking-widest mb-4">
-              Sản phẩm nổi bật
-            </p>
-            <h2 className="font-bold text-3xl md:text-4xl text-text-primary">
-              Được tin dùng bởi 500+ khách hàng doanh nghiệp
-            </h2>
-          </MotionWrapper>
-          <MotionWrapper delay={0.3} direction="up">
-            <ProductGrid products={featured} categoryLabels={categoryLabels} />
-          </MotionWrapper>
-        </div>
+      <section className="container-page py-12 md:py-16">
+        <SectionHeader title="Sản phẩm nổi bật" />
+        <ProductGrid products={featured} columns={4} categoryLabels={categoryLabels} />
       </section>
 
       <Script

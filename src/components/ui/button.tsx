@@ -2,7 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
+type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "accent" | "glass";
 type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
@@ -11,8 +11,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary:
     "bg-secondary text-on-secondary hover:bg-secondary-strong active:bg-secondary-strong/95 shadow-ambient",
   outline:
-    "border-2 border-secondary text-secondary bg-transparent hover:bg-secondary hover:text-on-secondary tet:border tet:border-secondary/35",
+    "border border-secondary/35 text-secondary bg-transparent hover:bg-secondary hover:text-on-secondary",
   ghost: "bg-transparent text-text-primary hover:bg-surface-container-low",
+  // Hai kiểu dùng trên nền đậm (banner, brand-panel).
+  accent: "accent-button text-primary-dark",
+  glass: "border border-white/40 bg-black/15 text-white hover:bg-white/15",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -47,7 +50,7 @@ export function Button(props: ButtonProps) {
     ...rest
   } = props;
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 font-semibold rounded-button tet:rounded-full",
+    "inline-flex items-center justify-center gap-2 font-semibold rounded-full",
     "transition-all duration-200 will-change-transform",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary",
     "disabled:opacity-50 disabled:pointer-events-none",

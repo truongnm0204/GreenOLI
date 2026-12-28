@@ -1,60 +1,53 @@
-import React from "react";
-import { Leaf } from "lucide-react";
-import { MotionWrapper } from "./motion-wrapper";
-import { AnimatedText } from "@/components/motion/animated-text";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-export interface SectionHeaderProps {
-  eyebrow?: string;
-  title?: string | React.ReactNode;
+type SectionHeaderProps = {
+  title: string;
+  description?: string;
+  link?: { href: string; label: string };
   theme?: "light" | "dark";
   align?: "left" | "center";
-  className?: string;
-  titleClassName?: string;
-}
+  id?: string;
+};
 
+/** Tiêu đề section kèm biểu tượng của theme (lá hoặc hoa mai). */
 export function SectionHeader({
-  eyebrow,
   title,
+  description,
+  link,
   theme = "light",
-  align = "center",
-  className,
-  titleClassName,
+  align = "left",
+  id,
 }: SectionHeaderProps) {
   const isDark = theme === "dark";
-  const isCenter = align === "center";
-
   return (
-    <MotionWrapper 
-      delay={0.1} 
-      direction="up" 
-      className={cn("mb-10 md:mb-16", !className?.includes("max-w-") && "max-w-4xl", isCenter ? "mx-auto flex flex-col items-center text-center" : "", className)}
-    >
-      {eyebrow ? (
-        <div className={cn("flex items-center gap-2", title ? "mb-3 tet:hidden" : "", isCenter ? "justify-center" : "")}>
-          <Leaf className={cn("size-5 tet:hidden", isDark ? "text-primary-light" : "text-secondary")} />
-          {title ? (
-            <p className={cn("font-bold text-sm md:text-base uppercase tracking-wider", isDark ? "text-primary-light" : "text-secondary")}>
-              {eyebrow}
-            </p>
-          ) : (
-            <h2 className={cn("section-title font-bold text-base md:text-lg uppercase tracking-wider tet:text-2xl tet:md:text-3xl tet:normal-case", isDark ? "text-primary-light" : "text-secondary")}>
-              {eyebrow}
-            </h2>
+    <div className={cn("mb-5 md:mb-7", align === "center" && "text-center")}>
+      <div className={cn("flex items-center gap-4", align === "center" ? "justify-center" : "justify-between")}>
+        <h2
+          id={id}
+          className={cn(
+            "section-title text-xl font-bold leading-tight text-balance md:text-3xl",
+            isDark ? "text-primary-light" : "text-primary-dark",
           )}
-          <Leaf className={cn("size-5 transform scale-x-[-1] tet:hidden", isDark ? "text-primary-light" : "text-secondary")} />
-        </div>
-      ) : null}
-      {title ? (
-        <h2 className={cn(
-          "section-title font-extrabold text-3xl md:text-4xl lg:text-5xl uppercase leading-tight drop-shadow-sm",
-          "tet:font-bold tet:normal-case tet:text-2xl tet:md:text-3xl tet:lg:text-[2.1rem] tet:drop-shadow-none",
-          isDark ? "text-white" : "text-primary-dark",
-          titleClassName
-        )}>
-          {typeof title === "string" ? <AnimatedText text={title} /> : title}
+        >
+          {title}
         </h2>
+        {link ? (
+          <Link
+            href={link.href}
+            className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary-dark hover:underline"
+          >
+            {link.label}
+            <ChevronRight className="size-4" aria-hidden />
+          </Link>
+        ) : null}
+      </div>
+      {description ? (
+        <p className={cn("mt-2 text-sm md:text-base", isDark ? "text-white/80" : "text-text-muted")}>
+          {description}
+        </p>
       ) : null}
-    </MotionWrapper>
+    </div>
   );
 }

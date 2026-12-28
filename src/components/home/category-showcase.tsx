@@ -1,47 +1,15 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { CategoryCard } from "@/components/shop/category-card";
-import { MotionWrapper } from "@/components/ui/motion-wrapper";
+import { CategoryGrid } from "@/components/shop/category-grid";
 import { SectionHeader } from "@/components/ui/section-header";
 import { getAllCategories } from "@/data/categories";
 
 export async function CategoryShowcase() {
   const categories = await getAllCategories();
-  return (
-    <section className="relative py-16 md:py-20 overflow-hidden" style={{ background: "var(--section-bg, linear-gradient(135deg, #f0fadf 0%, #eaf6d5 50%, #f7faf2 100%))" }}>
-      <div className="absolute inset-0 floral-leaf-pattern opacity-90 pointer-events-none" />
-      <div className="bg-blob bg-blob-secondary w-[400px] h-[400px] top-20 -right-20 opacity-30" />
-      
-      <div className="container-page relative z-10">
-        <MotionWrapper
-          delay={0.1} direction="up"
-          className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-8 md:mb-10"
-        >
-          <div className="max-w-2xl">
-            <SectionHeader 
-              eyebrow="Danh mục sản phẩm" 
-              align="left"
-              className="mb-0 md:mb-0" // override default margin
-            />
-          </div>
-          <Link
-            href="/cua-hang"
-            className="inline-flex items-center gap-2 text-primary-dark font-semibold hover:gap-3 transition-all"
-          >
-            Xem tất cả danh mục
-            <ArrowRight className="size-5" aria-hidden />
-          </Link>
-        </MotionWrapper>
+  if (categories.length === 0) return null;
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((cat, idx) => (
-            <MotionWrapper key={cat.slug} delay={Math.min(idx * 0.04, 0.25)} direction="up">
-              <CategoryCard category={cat} />
-            </MotionWrapper>
-          ))}
-        </div>
-      </div>
+  return (
+    <section className="container-page pt-8 md:pt-12">
+      <SectionHeader title="Danh mục sản phẩm" link={{ href: "/cua-hang", label: "Xem tất cả" }} />
+      <CategoryGrid categories={categories} />
     </section>
   );
 }
-

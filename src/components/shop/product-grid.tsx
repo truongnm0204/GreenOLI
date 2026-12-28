@@ -10,7 +10,8 @@ type Props = {
   categoryLabels?: Record<string, string>;
   /** Tuỳ chỉnh thông báo khi lưới trống (catalog / tìm kiếm). */
   emptyMessage?: string;
-  className?: string;
+  /** Số cột trên desktop (mobile luôn 2 cột). */
+  columns?: 3 | 4;
 };
 
 export function ProductGrid({
@@ -18,7 +19,7 @@ export function ProductGrid({
   categoryLabel,
   categoryLabels,
   emptyMessage = "Chưa có sản phẩm trong danh mục này.",
-  className,
+  columns = 3,
 }: Props) {
   if (products.length === 0) {
     return (
@@ -31,8 +32,8 @@ export function ProductGrid({
   return (
     <div
       className={cn(
-        "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 tet:grid-cols-2 tet:gap-3 tet:sm:gap-5 tet:lg:grid-cols-3",
-        className,
+        "grid grid-cols-2 gap-3 sm:gap-5",
+        columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
       )}
     >
       {products.map((p) => (

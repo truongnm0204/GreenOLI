@@ -105,7 +105,7 @@ export default async function CategoryPage({
         ]}
       />
 
-      <section className="container-page py-12 md:py-16">
+      <section className="container-page py-8 md:py-12">
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-3">
             <CategorySidebar

@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { NewsCard } from "@/components/news/news-card";
 import { MotionWrapper } from "@/components/ui/motion-wrapper";
-import { AnimatedText } from "@/components/motion/animated-text";
 import { getAllArticles } from "@/data/articles";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/json-ld";
@@ -33,8 +32,7 @@ export default async function NewsListPage() {
       />
 
       {featured ? (
-        <section className="container-page py-16 md:py-24 relative">
-          <div className="bg-blob bg-blob-primary w-[300px] h-[300px] top-0 -left-20 opacity-10" />
+        <section className="container-page py-8 md:py-12 relative">
           <div className="grid gap-8 lg:grid-cols-12 relative z-10">
             <MotionWrapper delay={0.1} direction="left" className="lg:col-span-8">
               <NewsCard article={featured} variant="featured" />
@@ -60,7 +58,7 @@ export default async function NewsListPage() {
           </div>
         </section>
       ) : (
-        <section className="container-page py-16 md:py-24">
+        <section className="container-page py-8 md:py-12">
           <div className="rounded-[2rem] border border-border-soft bg-surface-container-lowest p-12 text-center shadow-ambient">
             <h2 className="font-bold text-2xl text-text-primary">
               Chưa có bài viết nào
@@ -73,12 +71,11 @@ export default async function NewsListPage() {
       )}
 
       {grid.length > 0 ? (
-        <section className="bg-surface-light py-16 md:py-24 relative overflow-hidden">
-          <div className="bg-blob bg-blob-secondary w-[500px] h-[500px] bottom-0 -right-40 opacity-10" />
+        <section className="bg-surface-light py-8 md:py-12 relative overflow-hidden">
           <div className="container-page relative z-10">
             <MotionWrapper delay={0.1} direction="up" className="mb-10">
               <h2 className="font-bold text-3xl md:text-4xl text-text-primary">
-                <AnimatedText text="Tất cả bài viết" />
+                Tất cả bài viết
               </h2>
             </MotionWrapper>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -111,4 +108,3 @@ export default async function NewsListPage() {
     </>
   );
 }
-

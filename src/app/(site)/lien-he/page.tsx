@@ -11,11 +11,9 @@ import {
   MessageCircle,
   Send,
 } from "lucide-react";
-import { ContactHeroSection } from "@/components/contact/contact-hero";
+import { PageHeader } from "@/components/layout/page-header";
 import { Card } from "@/components/ui/card";
 import { ContactForm } from "@/components/contact/contact-form";
-import { MotionWrapper } from "@/components/ui/motion-wrapper";
-import { AnimatedText } from "@/components/motion/animated-text";
 import {
   SITE_CONFIG,
   activeSocialLinks,
@@ -44,168 +42,99 @@ const SOCIAL_LABEL: Record<keyof typeof SITE_CONFIG.social, string> = {
   tiktok: "TikTok",
 };
 
+const CONTACT_ITEMS = [
+  { icon: MapPin, label: "Địa chỉ", value: SITE_CONFIG.address },
+  ...SITE_CONFIG.hotlines.map((h) => ({
+    icon: Phone,
+    label: "Hotline",
+    value: h.label,
+    href: `tel:${h.tel}`,
+  })),
+  { icon: Mail, label: "Email", value: SITE_CONFIG.email, href: `mailto:${SITE_CONFIG.email}` },
+  { icon: Clock, label: "Giờ làm việc", value: SITE_CONFIG.workingHours },
+].filter((item) => item.value);
+
 export default function ContactPage() {
   const socials = activeSocialLinks();
 
   return (
     <>
-      <ContactHeroSection
+      <PageHeader
         title="Liên hệ với Oli Xanh"
         description="Để lại thông tin – đội ngũ kỹ sư của chúng tôi sẽ phản hồi trong vòng 24 giờ."
         breadcrumb={[{ label: "Liên hệ" }]}
       />
 
-      <section className="container-page py-16 md:py-24 relative">
-        <div className="bg-blob bg-blob-secondary w-[400px] h-[400px] -top-20 -left-20 opacity-10" />
-        <div className="grid gap-8 lg:grid-cols-5 relative z-10">
-          <MotionWrapper delay={0.1} direction="left" className="lg:col-span-3">
-            <Card className="space-y-4 p-8 md:p-10 rounded-[2rem] shadow-ambient-lg border-none hover-card-effect h-full">
-              <h2 className="font-bold text-2xl md:text-3xl text-text-primary">
-                <AnimatedText text="Gửi yêu cầu tư vấn" delay={0.2} />
-              </h2>
-              <p className="text-text-muted mb-6 text-lg font-medium">
-                Mọi thông tin của bạn được bảo mật theo chính sách của Oli Xanh.
-              </p>
-              <Suspense
-                fallback={
-                  <p className="text-sm text-text-muted">Đang tải form…</p>
-                }
-              >
-                <ContactForm />
-              </Suspense>
-            </Card>
-          </MotionWrapper>
+      <section className="container-page grid gap-6 py-8 md:py-12 lg:grid-cols-5 lg:gap-8">
+        <Card className="rounded-3xl md:p-10 lg:col-span-3">
+          <h2 className="text-xl font-bold text-primary-dark md:text-3xl">Gửi yêu cầu tư vấn</h2>
+          <p className="mb-6 mt-2 text-text-muted">
+            Mọi thông tin của bạn được bảo mật theo chính sách của Oli Xanh.
+          </p>
+          <Suspense fallback={<p className="text-sm text-text-muted">Đang tải form…</p>}>
+            <ContactForm />
+          </Suspense>
+        </Card>
 
-          <div className="lg:col-span-2 space-y-6">
-            <MotionWrapper delay={0.3} direction="up">
-              <Card className="contact-card space-y-6 p-8 rounded-[2rem] shadow-ambient hover-card-effect border-none">
-                <h3 className="font-bold text-xl text-text-primary flex items-center gap-2">
-                  <span className="w-2 h-6 rounded-full bg-primary inline-block" />
-                  Thông tin liên hệ
-                </h3>
-                <ul className="space-y-5">
-                  <li className="flex items-start gap-4">
-                    <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary-dark flex-none">
-                      <MapPin className="size-5" aria-hidden />
-                    </span>
-                    <span>
-                      <span className="block text-xs uppercase tracking-wider text-text-muted font-bold">
-                        Địa chỉ
-                      </span>
-                      <span className="block text-base text-text-primary mt-1 font-medium">
-                        {SITE_CONFIG.address}
-                      </span>
-                    </span>
-                  </li>
-
-                  {SITE_CONFIG.hotlines.map((h) => (
-                    <li key={h.tel}>
-                      <a
-                        href={`tel:${h.tel}`}
-                        className="flex items-start gap-4 hover:text-primary-dark transition-colors group"
-                      >
-                        <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary-dark flex-none group-hover:bg-primary/20">
-                          <Phone className="size-5" aria-hidden />
-                        </span>
-                        <span>
-                          <span className="block text-xs uppercase tracking-wider text-text-muted font-bold">
-                            Hotline
-                          </span>
-                          <span className="block text-base text-text-primary mt-1 font-medium">
-                            {h.label}
-                          </span>
-                        </span>
+        <div className="space-y-6 lg:col-span-2">
+          <div className="brand-panel rounded-3xl p-6 md:p-8">
+            <h3 className="text-xl font-bold text-primary-light">Thông tin liên hệ</h3>
+            <ul className="mt-6 space-y-5">
+              {CONTACT_ITEMS.map(({ icon: Icon, label, value, ...item }) => (
+                <li key={value} className="flex items-start gap-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10 text-primary-light">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <div>
+                    <p className="text-sm text-white/75">{label}</p>
+                    {"href" in item ? (
+                      <a href={item.href} className="font-medium hover:underline">
+                        {value}
                       </a>
-                    </li>
-                  ))}
-
-                  {SITE_CONFIG.email ? (
-                    <li>
-                      <a
-                        href={`mailto:${SITE_CONFIG.email}`}
-                        className="flex items-start gap-4 hover:text-primary-dark transition-colors group"
-                      >
-                        <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary-dark flex-none">
-                          <Mail className="size-5" aria-hidden />
-                        </span>
-                        <span>
-                          <span className="block text-xs uppercase tracking-wider text-text-muted font-bold">
-                            Email
-                          </span>
-                          <span className="block text-base text-text-primary mt-1 font-medium">
-                            {SITE_CONFIG.email}
-                          </span>
-                        </span>
-                      </a>
-                    </li>
-                  ) : null}
-
-                  <li className="flex items-start gap-4">
-                    <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary-dark flex-none">
-                      <Clock className="size-5" aria-hidden />
-                    </span>
-                    <span>
-                      <span className="block text-xs uppercase tracking-wider text-text-muted font-bold">
-                        Giờ làm việc
-                      </span>
-                      <span className="block text-base text-text-primary mt-1 font-medium">
-                        {SITE_CONFIG.workingHours}
-                      </span>
-                    </span>
-                  </li>
-                </ul>
-              </Card>
-            </MotionWrapper>
-
-            {socials.length > 0 ? (
-              <MotionWrapper delay={0.5} direction="up">
-                <Card className="space-y-4 p-8 rounded-[2rem] shadow-ambient hover-card-effect border-none">
-                  <h3 className="font-bold text-xl text-text-primary flex items-center gap-2">
-                    <span className="w-2 h-6 rounded-full bg-secondary inline-block" />
-                    Kết nối mạng xã hội
-                  </h3>
-                  <div className="flex flex-wrap gap-3">
-                    {socials.map(({ key, href }) => {
-                      const Icon = SOCIAL_ICON[key] ?? Send;
-                      return (
-                        <a
-                          key={key}
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={SOCIAL_LABEL[key]}
-                          className="grid size-12 place-items-center rounded-xl bg-surface-container hover:bg-primary-light hover:text-primary-dark hover:-translate-y-1 hover:shadow-lg transition-all"
-                        >
-                          <Icon className="size-5" />
-                        </a>
-                      );
-                    })}
+                    ) : (
+                      <p className="font-medium">{value}</p>
+                    )}
                   </div>
-                </Card>
-              </MotionWrapper>
-            ) : null}
+                </li>
+              ))}
+            </ul>
           </div>
+
+          {socials.length > 0 ? (
+            <Card className="rounded-3xl md:p-8">
+              <h3 className="text-xl font-bold text-primary-dark">Kết nối mạng xã hội</h3>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {socials.map(({ key, href }) => {
+                  const Icon = SOCIAL_ICON[key] ?? Send;
+                  return (
+                    <a
+                      key={key}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={SOCIAL_LABEL[key]}
+                      className="grid size-12 place-items-center rounded-xl bg-surface-container text-primary-dark transition-colors hover:bg-primary-light"
+                    >
+                      <Icon className="size-5" />
+                    </a>
+                  );
+                })}
+              </div>
+            </Card>
+          ) : null}
         </div>
       </section>
 
-      <section className="pb-16 md:pb-24" aria-label="Bản đồ Google Maps">
-        <div className="container-page">
-          <MotionWrapper
-            delay={0.2}
-            direction="up"
-            className="overflow-hidden rounded-[2rem] shadow-ambient-lg group"
-          >
-            <iframe
-              title="Vị trí Oli Xanh trên Google Maps"
-              src={SITE_CONFIG.mapEmbedUrl}
-              width="100%"
-              height="450"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="block w-full transition-transform duration-700 group-hover:scale-[1.02]"
-            />
-          </MotionWrapper>
-        </div>
+      <section className="container-page pb-12 md:pb-16" aria-label="Bản đồ Google Maps">
+        <iframe
+          title="Vị trí Oli Xanh trên Google Maps"
+          src={SITE_CONFIG.mapEmbedUrl}
+          width="100%"
+          height="450"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="block w-full rounded-3xl"
+        />
       </section>
 
       <Script
