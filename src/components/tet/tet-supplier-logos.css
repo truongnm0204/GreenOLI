@@ -1,0 +1,51 @@
+.tet-logos-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 6% 94%, transparent);
+}
+.tet-logos-belt {
+  display: flex;
+  width: max-content;
+  animation: tet-logos-belt 36s linear infinite;
+}
+.tet-logos-window:hover .tet-logos-belt {
+  animation-play-state: paused;
+}
+.tet-logos-set {
+  display: flex;
+  align-items: center;
+  gap: clamp(2.25rem, 5vw, 4.5rem);
+  padding-right: clamp(2.25rem, 5vw, 4.5rem);
+}
+.tet-logos-set li {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 56px;
+}
+.tet-logos-set img {
+  max-width: none;
+  mix-blend-mode: multiply;
+}
+@keyframes tet-logos-belt {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tet-logos-window {
+    mask-image: none;
+  }
+  .tet-logos-belt {
+    width: 100%;
+  }
+  .tet-logos-set {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0;
+  }
+  .tet-logos-set[data-duplicate="true"] {
+    display: none;
+  }
+}

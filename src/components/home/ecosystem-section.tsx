@@ -17,7 +17,7 @@ const IMAGE_MAP: Record<string, string> = {
 export async function EcosystemSection() {
   const services = await getAllServices();
   return (
-    <section className="py-16 md:py-24 relative overflow-hidden" style={{ background: "linear-gradient(180deg, #f7faf2 0%, #ffffff 100%)" }}>
+    <section className="py-16 md:py-24 relative overflow-hidden" style={{ background: "var(--section-bg, linear-gradient(180deg, #f7faf2 0%, #ffffff 100%))" }}>
       <div className="container-page relative z-10">
       <div className="bg-blob bg-blob-secondary w-[500px] h-[500px] top-1/3 -left-40 opacity-15" />
       

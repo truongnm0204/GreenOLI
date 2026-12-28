@@ -12,7 +12,7 @@ import { AnimatedCounter } from "@/components/ui/animated-counter";
 
 export function HeroSection() {
   return (
-    <section id="giai-phap" className="relative overflow-hidden py-16 md:py-24 lg:py-28" style={{ background: "linear-gradient(135deg, #e8f5c8 0%, #f0fadf 30%, #f7faf2 60%, #eaf6d5 100%)" }}>
+    <section id="giai-phap" className="relative overflow-hidden py-16 md:py-24 lg:py-28" style={{ background: "var(--section-bg, linear-gradient(135deg, #e8f5c8 0%, #f0fadf 30%, #f7faf2 60%, #eaf6d5 100%))" }}>
       {/* Dynamic Animated Background */}
       <AnimatedBackground />
       {/* Botanical & Floral Leaf Watermark Pattern */}

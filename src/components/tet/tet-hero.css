@@ -1,0 +1,371 @@
+.tet-hero {
+  position: relative;
+  width: min(96%, 1620px);
+  height: clamp(456px, 36.7vw, 623px);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 32px;
+  background: linear-gradient(120deg, #052f27, #0c4a39);
+  isolation: isolate;
+}
+.tet-hero-stage,
+.tet-hero-scene,
+.tet-hero-land,
+.tet-hero-petals {
+  position: absolute;
+  inset: 0;
+}
+.tet-hero-scene {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.7s ease, visibility 0s 0.7s;
+}
+.tet-hero-scene[data-active="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.7s ease;
+}
+.tet-hero-photo {
+  left: auto !important;
+  width: 62% !important;
+  object-fit: cover;
+  mask-image: linear-gradient(to right, transparent, #000 43%);
+}
+
+/* Cảnh xuân — tọa độ phần trăm theo ảnh nền. */
+.tet-hero-land {
+  pointer-events: none;
+}
+.tet-hero-valley {
+  object-fit: fill;
+}
+.tet-hero-drum {
+  position: absolute;
+  left: 67.7%;
+  top: 44%;
+  width: auto;
+  height: 85%;
+  max-width: none;
+  aspect-ratio: 1;
+  opacity: 0.54;
+  translate: -50% -50%;
+  animation: tet-hero-orbit 135s linear infinite;
+}
+.tet-hero-idol {
+  position: absolute;
+  left: 45.9%;
+  top: 46%;
+  width: 45.5%;
+  aspect-ratio: 700 / 467;
+  translate: 0 -50%;
+  filter: drop-shadow(0 12px 12px #01211560);
+  animation: tet-hero-idol 4.4s ease-in-out infinite;
+}
+.tet-hero-idol canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tet-hero-idol[data-relief] img {
+  visibility: hidden;
+}
+.tet-hero[data-paused="true"] * {
+  animation-play-state: paused !important;
+}
+@keyframes tet-hero-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tet-hero-idol {
+  0%,
+  100% {
+    transform: translateY(-1.2%) rotate(-0.7deg);
+  }
+  50% {
+    transform: translateY(1.4%) rotate(0.7deg);
+  }
+}
+
+.tet-hero-petals {
+  overflow: hidden;
+  pointer-events: none;
+}
+.tet-hero-petals i,
+.tet-hero-petals b {
+  position: absolute;
+  opacity: 0;
+}
+.tet-hero-petals i {
+  width: clamp(5px, 0.72vw, 13px);
+  height: clamp(9px, 1.04vw, 20px);
+  border-radius: 80% 10% 70% 18%;
+  background: linear-gradient(42deg, #b47510, #ffe865 65%, #fff5ce);
+  animation: tet-hero-petal 7.6s ease-in-out infinite;
+}
+.tet-hero-petals b {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffdd89;
+  box-shadow: 0 0 6px 1px #ffce4ebf;
+  animation: tet-hero-glow 4.25s ease-in-out infinite;
+}
+@keyframes tet-hero-petal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -20px, 0) rotate(0);
+  }
+  25%,
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 190px, 0) rotate(250deg);
+  }
+}
+@keyframes tet-hero-glow {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+
+.tet-hero-copy-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  width: 86%;
+  margin-inline: auto;
+  pointer-events: none;
+}
+.tet-hero-copy {
+  width: 46%;
+}
+/* Không áp dụng cho lần vẽ đầu để chữ hiện ngay (LCP). */
+.tet-hero-copy-in {
+  animation: tet-hero-copy-in 0.48s ease-out both;
+}
+.tet-hero-copy a {
+  pointer-events: auto;
+}
+@keyframes tet-hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.tet-hero-ornament {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(34%, 156px);
+  margin-bottom: clamp(10px, 1.02vw, 24px);
+  font-size: 32px;
+}
+.tet-hero-ornament > span {
+  flex: none;
+  margin: 0;
+}
+.tet-hero-ornament::before,
+.tet-hero-ornament::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e8c278);
+}
+.tet-hero-ornament::after {
+  transform: scaleX(-1);
+}
+.tet-hero-copy h1 {
+  color: #fff6dd;
+  font: 400 clamp(2.05rem, 3.67vw, 3.95rem) / 1.22 "Tet Display", Georgia, serif;
+  letter-spacing: -0.035em;
+}
+.tet-hero-copy h1 strong {
+  display: block;
+  margin-top: 0.04em;
+  padding-bottom: 0.07em;
+  background: linear-gradient(#fff0cb 15%, #f3d194 58%, #dbad5a);
+  background-clip: text;
+  color: transparent;
+  font-size: 1.44em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.21;
+}
+.tet-hero-copy h1 strong[data-long="true"] {
+  font-size: 1.14em;
+}
+.tet-hero-copy p {
+  max-width: 24em;
+  margin: 1.03em 0 1.45em;
+  color: #fffaf1;
+  font-size: clamp(1rem, 1.25vw, 1.22rem);
+  line-height: 1.57;
+  text-wrap: balance;
+}
+.tet-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tet-hero-pager {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 40px;
+  background: #072d23d9;
+  box-shadow: inset 0 0 0 1px #fff4;
+  color: #fff;
+  translate: -50% 0;
+}
+.tet-hero-pager button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.tet-hero-pager button:hover {
+  background: #ffffff27;
+}
+.tet-hero-pager .tet-hero-dot {
+  width: 24px;
+}
+.tet-hero-pager .tet-hero-dot:hover {
+  background: none;
+}
+.tet-hero-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 10px;
+  background: #fffc;
+}
+.tet-hero-dot[aria-current="true"] {
+  width: 34px !important;
+}
+.tet-hero-dot[aria-current="true"]::before {
+  width: 23px;
+  background: #efcf91;
+}
+.tet-hero-pause {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #fff5;
+  border-radius: 50%;
+  background: #052c23d9;
+  color: #fff;
+}
+.tet-hero-pager button:focus-visible,
+.tet-hero-pause:focus-visible {
+  outline: 2px solid #e8c278;
+  outline-offset: 1px;
+}
+
+@media (min-width: 761px) and (max-width: 1120px) {
+  .tet-hero-copy {
+    width: 52%;
+  }
+  .tet-hero-drum {
+    height: 76%;
+  }
+}
+
+@media (max-width: 760px) {
+  .tet-hero {
+    display: flex;
+    flex-direction: column;
+    width: 95%;
+    height: auto;
+    border-radius: 26px;
+  }
+  .tet-hero-copy-wrap {
+    position: relative;
+    inset: auto;
+    order: -1;
+    justify-content: center;
+    width: 100%;
+    min-height: 292px;
+    padding: 26px 14px 5px;
+    text-align: center;
+  }
+  .tet-hero-copy {
+    width: 100%;
+  }
+  .tet-hero-stage {
+    position: relative;
+    height: min(67vw, 430px);
+  }
+  .tet-hero-scene {
+    overflow: hidden;
+    mask-image: linear-gradient(transparent, #000 14%);
+  }
+  .tet-hero-photo {
+    width: 100% !important;
+    mask-image: none;
+  }
+  .tet-hero-land {
+    right: auto;
+    left: 50%;
+    width: 181vw;
+    max-width: 1110px;
+    translate: -69% 0;
+  }
+  .tet-hero-drum {
+    left: 68%;
+    top: 46%;
+    height: 79%;
+  }
+  .tet-hero-idol {
+    left: 46%;
+    top: 44%;
+    width: 43%;
+  }
+  .tet-hero-ornament {
+    width: 112px;
+    margin: 0 auto 10px;
+    font-size: 24px;
+  }
+  .tet-hero-copy h1 {
+    font-size: clamp(1.64rem, 7.35vw, 2.37rem);
+  }
+  .tet-hero-copy p {
+    max-width: 355px;
+    margin: 12px auto 17px;
+    font-size: 0.96rem;
+    line-height: 1.5;
+  }
+  .tet-hero-actions {
+    justify-content: center;
+    gap: 8px;
+  }
+  .tet-hero-pager {
+    bottom: 9px;
+  }
+  .tet-hero-pause {
+    right: 10px;
+    bottom: 10px;
+  }
+  .tet-hero-petals i:nth-child(even) {
+    display: none;
+  }
+}

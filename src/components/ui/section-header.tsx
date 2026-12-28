@@ -31,23 +31,24 @@ export function SectionHeader({
       className={cn("mb-10 md:mb-16", !className?.includes("max-w-") && "max-w-4xl", isCenter ? "mx-auto flex flex-col items-center text-center" : "", className)}
     >
       {eyebrow ? (
-        <div className={cn("flex items-center gap-2", title ? "mb-3" : "", isCenter ? "justify-center" : "")}>
-          <Leaf className={cn("size-5", isDark ? "text-primary-light" : "text-secondary")} />
+        <div className={cn("flex items-center gap-2", title ? "mb-3 tet:hidden" : "", isCenter ? "justify-center" : "")}>
+          <Leaf className={cn("size-5 tet:hidden", isDark ? "text-primary-light" : "text-secondary")} />
           {title ? (
             <p className={cn("font-bold text-sm md:text-base uppercase tracking-wider", isDark ? "text-primary-light" : "text-secondary")}>
               {eyebrow}
             </p>
           ) : (
-            <h2 className={cn("font-bold text-base md:text-lg uppercase tracking-wider", isDark ? "text-primary-light" : "text-secondary")}>
+            <h2 className={cn("section-title font-bold text-base md:text-lg uppercase tracking-wider tet:text-2xl tet:md:text-3xl tet:normal-case", isDark ? "text-primary-light" : "text-secondary")}>
               {eyebrow}
             </h2>
           )}
-          <Leaf className={cn("size-5 transform scale-x-[-1]", isDark ? "text-primary-light" : "text-secondary")} />
+          <Leaf className={cn("size-5 transform scale-x-[-1] tet:hidden", isDark ? "text-primary-light" : "text-secondary")} />
         </div>
       ) : null}
       {title ? (
         <h2 className={cn(
-          "font-extrabold text-3xl md:text-4xl lg:text-5xl uppercase leading-tight drop-shadow-sm",
+          "section-title font-extrabold text-3xl md:text-4xl lg:text-5xl uppercase leading-tight drop-shadow-sm",
+          "tet:font-bold tet:normal-case tet:text-2xl tet:md:text-3xl tet:lg:text-[2.1rem] tet:drop-shadow-none",
           isDark ? "text-white" : "text-primary-dark",
           titleClassName
         )}>

@@ -3,9 +3,13 @@ import { Button } from "@/components/ui/button";
 import { MotionWrapper } from "@/components/ui/motion-wrapper";
 import { AnimatedText } from "@/components/motion/animated-text";
 import { AnimatedBackground } from "@/components/ui/animated-background";
+import { TetContactCta } from "@/components/tet/tet-panels";
+import { getActiveTheme } from "@/lib/site-theme";
 import { SITE_CONFIG, primaryTelHref } from "@/data/site-config";
 
-export function ContactCta() {
+export async function ContactCta() {
+  if ((await getActiveTheme()) === "tet") return <TetContactCta />;
+
   return (
     <section className="container-page py-16 md:py-24">
       <MotionWrapper
