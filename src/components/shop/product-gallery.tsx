@@ -76,10 +76,8 @@ function GallerySlide({
           priority={priority}
           onLoad={() => setStatus("ok")}
           onError={() => setStatus("error")}
-          className={cn(
-            "bg-white object-contain transition-opacity duration-300",
-            status === "ok" ? "opacity-100" : "opacity-0",
-          )}
+          // Không ẩn ảnh khi chờ JS: ảnh chính là LCP, khung xương nằm phía sau.
+          className={cn("object-contain", status === "ok" && "bg-white")}
         />
       )}
     </>

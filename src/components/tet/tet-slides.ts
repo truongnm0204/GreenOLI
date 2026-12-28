@@ -1,4 +1,4 @@
-/** Nội dung slider trang chủ của giao diện Tết. */
+/** Nội dung slider trang chủ của theme Tết. */
 export type TetSlide = {
   lead: string;
   title: string;
@@ -32,7 +32,7 @@ export const TET_SLIDES: TetSlide[] = [
     description:
       "Đội ngũ Oli Xanh hỗ trợ lựa chọn sản phẩm, cung cấp hồ sơ và giao hàng trên toàn quốc.",
     cta: { href: "/gioi-thieu", label: "Về Oli Xanh" },
-    image: "/theme/tet/team-warehouse.webp",
+    image: "/images/site/team-warehouse.webp",
   },
   {
     lead: "Tư vấn kỹ thuật",

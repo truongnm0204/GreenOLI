@@ -1,7 +1,5 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { ProductCard } from "@/components/shop/product-card";
-import { MotionWrapper } from "@/components/ui/motion-wrapper";
+import { ProductGrid } from "@/components/shop/product-grid";
+import { SectionHeader } from "@/components/ui/section-header";
 import type { Product } from "@/types/product";
 
 type Props = {
@@ -38,49 +36,16 @@ export function ProductRelatedSection({
       className="scroll-mt-28 border-t border-border-soft/50 py-12 md:py-16"
     >
       <div className="container-page">
-        <MotionWrapper
-          delay={0.05}
-          direction="up"
-          className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
-        >
-          <div>
-            <h2 className="text-2xl font-bold text-text-primary md:text-3xl">
-              {title}
-            </h2>
-            <p className="mt-1.5 text-sm text-text-muted md:text-base">
-              {subtitle}
-            </p>
-          </div>
-          {categorySlug ? (
-            <Link
-              href={`/cua-hang/${categorySlug}`}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-dark underline-offset-2 hover:underline"
-            >
-              Xem cả danh mục
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          ) : (
-            <Link
-              href="/cua-hang"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-dark underline-offset-2 hover:underline"
-            >
-              Về cửa hàng
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          )}
-        </MotionWrapper>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 tet:grid-cols-2 tet:gap-3 tet:sm:gap-5">
-          {products.map((p, idx) => (
-            <MotionWrapper
-              key={p.slug}
-              delay={0.08 + idx * 0.05}
-              direction="up"
-            >
-              <ProductCard product={p} categoryLabel={categoryLabel} />
-            </MotionWrapper>
-          ))}
-        </div>
+        <SectionHeader
+          title={title}
+          description={subtitle}
+          link={
+            categorySlug
+              ? { href: `/cua-hang/${categorySlug}`, label: "Xem cả danh mục" }
+              : { href: "/cua-hang", label: "Về cửa hàng" }
+          }
+        />
+        <ProductGrid products={products} columns={4} categoryLabel={categoryLabel} />
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
-import { SiteLoading } from "@/components/theme/site-loading";
+import { PageLoading } from "@/components/layout/page-loading";
 
 export default function Loading() {
-  return <SiteLoading variant="product" />;
+  return <PageLoading variant="product" />;
 }

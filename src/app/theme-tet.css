@@ -1,43 +1,14 @@
 @import "../components/tet/tet-hero.css";
-@import "../components/tet/tet-loading.css";
-@import "../components/tet/tet-supplier-logos.css";
 
 /* ---------------------------------------------------------------------------
- * Giao diện Tết — chỉ có hiệu lực khi <html data-theme="tet">.
- * Phần lớn giao diện đổi nhờ ghi đè token màu/bo góc/font của globals.css;
- * CSS của hero, loading, dải logo nằm cạnh component trong components/tet và được nạp
- * tại đây. Không dùng CSS module theo trang: Next 15.4 bỏ qua cuộn về đầu trang khi
- * phần tử đầu tiên của trang là thẻ <link> stylesheet.
+ * Theme Tết — hiệu lực khi <html data-theme="tet">.
+ * Chỉ ghi đè token; bố cục và component dùng chung với theme Mặc định.
+ * Riêng banner chúc Tết ở trang chủ nằm trong components/tet.
  * ------------------------------------------------------------------------- */
-@font-face {
-  font-family: "Tet Sans";
-  src: url("/theme/tet/fonts/inter-400.woff2") format("woff2");
-  font-weight: 300 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Tet Sans";
-  src: url("/theme/tet/fonts/inter-700.woff2") format("woff2");
-  font-weight: 600 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Tet Display";
-  src: url("/theme/tet/fonts/playfair-400.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Tet Display";
-  src: url("/theme/tet/fonts/playfair-700.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
 :root[data-theme="tet"] {
   --color-primary: #176344;
   --color-primary-dark: #073d32;
-  --color-primary-light: #e8c278;
+  --color-primary-light: #f3d194;
   --color-primary-fixed: #126547;
   --color-secondary: #0f5c43;
   --color-secondary-strong: #073d32;
@@ -57,205 +28,26 @@
   --color-outline: #6f8078;
   --color-outline-variant: #c5cec2;
 
-  --font-sans: "Tet Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --radius-input: 0.875rem;
-  --radius-button: 0.875rem;
   --shadow-ambient: 0 3px 14px #15382809;
   --shadow-ambient-lg: 0 20px 32px -16px #0c41262e;
 
-  /* Nền section: bỏ gradient xanh nõn của giao diện mặc định. */
-  --section-bg: transparent;
-  --tet-emerald-panel: linear-gradient(110deg, #052f27 0%, #073d32 45%, #126547 100%);
-  --tet-gold: linear-gradient(110deg, #e8c278, #ffe7b3 40%, #e5b967);
+  --panel-bg: linear-gradient(110deg, #052f27 0%, #073d32 45%, #126547 100%);
+  --panel-image: url("/theme/tet/spring-goat.webp");
+  --accent-bg: linear-gradient(110deg, #e8c278, #ffe7b3 40%, #e5b967);
+  --theme-mark: url("/theme/tet/apricot-blossom.svg");
+  --theme-emblem: url("/theme/tet/golden-goat.webp");
+  --theme-emblem-bg: transparent;
 }
 
-[data-theme="tet"] body {
-  font-feature-settings: normal;
+@font-face {
+  font-family: "Tet Display";
+  src: url("/theme/tet/fonts/playfair-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
 }
-
-[data-theme="tet"] :is(h1, h2, h3) {
-  letter-spacing: -0.03em;
-}
-
-[data-theme="tet"] .container-page {
-  width: min(90%, 1320px);
-  max-width: none;
-  padding-inline: 0;
-}
-@media (min-width: 1024px) {
-  [data-theme="tet"] .container-page {
-    width: min(88%, 1320px);
-  }
-}
-
-/* Họa tiết của giao diện mặc định không dùng ở đây. */
-[data-theme="tet"] :is(.floral-leaf-pattern, .botanical-leaf-pattern, .bg-blob) {
-  display: none;
-}
-
-/* Header: dải hotline 36px + thanh menu 76px (mobile: chỉ thanh menu 68px). */
-[data-theme="tet"] #main-content {
-  padding-top: 68px;
-}
-[data-theme="tet"] .site-header {
-  background: #faf9f4f5;
-  border-bottom: 1px solid transparent;
-  box-shadow: none;
-}
-[data-theme="tet"] .site-header[data-scrolled="true"] {
-  border-bottom-color: var(--color-border-soft);
-  box-shadow: 0 8px 28px -18px #0c412640;
-}
-[data-theme="tet"] .site-header-row {
-  min-height: 68px;
-  padding-block: 0;
-}
-[data-theme="tet"] .site-topbar {
-  height: 36px;
-  padding: 0;
-  border: 0;
-  background: #073d32;
-}
-[data-theme="tet"] .site-topbar > div {
-  height: 100%;
-}
-[data-theme="tet"] .site-topbar * {
-  color: #f6efdc;
-}
-[data-theme="tet"] .site-topbar svg {
-  color: #e8c278;
-}
-[data-theme="tet"] .site-topbar .topbar-item {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-[data-theme="tet"] .site-topbar .topbar-item > div:first-child {
-  width: auto;
-  height: auto;
-  background: none;
-}
-[data-theme="tet"] .site-topbar .topbar-item > div:last-child {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-}
-[data-theme="tet"] .site-topbar .topbar-value,
-[data-theme="tet"] .site-topbar .topbar-value * {
-  color: #f3d194;
-  font-size: 13px;
-}
-[data-theme="tet"] .site-nav-link {
-  border-radius: 999px;
-  font-weight: 600;
-}
-[data-theme="tet"] .site-nav-link:hover {
-  background: #eef2e8;
-}
-[data-theme="tet"] .site-nav-link[aria-current="page"] {
-  background: #e6efe5;
-  color: #125238;
-}
-[data-theme="tet"] .site-hotline-card :is(a, span) {
-  color: var(--color-primary-dark);
-}
-@media (min-width: 1024px) {
-  [data-theme="tet"] #main-content {
-    padding-top: 112px;
-  }
-  [data-theme="tet"] .site-header-row {
-    min-height: 76px;
-  }
-}
-
-/* Khối nền emerald có dê vàng chìm (CTA, đầu trang Giới thiệu, thẻ liên hệ). */
-.tet-emerald-panel {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--tet-emerald-panel);
-  color: #fffaf1;
-}
-
-[data-theme="tet"] .contact-card {
-  background: var(--tet-emerald-panel);
-}
-[data-theme="tet"] .contact-card * {
-  color: #fffaf1;
-}
-[data-theme="tet"] .contact-card :is(h3, svg) {
-  color: #f3d194;
-}
-[data-theme="tet"] .contact-card li span:has(> svg) {
-  background: #ffffff14;
-}
-
-/* Tiêu đề section kèm hoa mai. */
-[data-theme="tet"] .section-title::before,
-.tet-blossom {
-  content: "";
-  display: inline-block;
-  width: 0.86em;
-  height: 0.86em;
-  margin-right: 0.4em;
-  vertical-align: -0.08em;
-  background: url("/theme/tet/apricot-blossom.svg") center / contain no-repeat;
-}
-
-/* AnimatedText bọc chữ bằng div: cho chảy cùng dòng với hoa mai. */
-[data-theme="tet"] .section-title > div {
-  display: inline;
-}
-
-/* Nút vàng: ánh sáng lướt qua khi rê chuột, chỉ dùng transform. */
-.tet-gold-button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  min-height: 48px;
-  padding: 0 1.6rem;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--tet-gold);
-  box-shadow: inset 0 0 0 2px #fff2, 0 5px 18px #011e182e;
-  color: #073d32;
+@font-face {
+  font-family: "Tet Display";
+  src: url("/theme/tet/fonts/playfair-700.woff2") format("woff2");
   font-weight: 700;
-  transition: transform 0.25s cubic-bezier(0.2, 0.79, 0.23, 1);
-}
-.tet-gold-button::after {
-  content: "";
-  position: absolute;
-  inset: -80% 0;
-  background: linear-gradient(100deg, transparent 26%, #fffa 50%, transparent 74%);
-  transform: translateX(-120%);
-  transition: transform 0.78s;
-  pointer-events: none;
-}
-.tet-gold-button:hover {
-  transform: translateY(-2px);
-}
-.tet-gold-button:hover::after {
-  transform: translateX(120%);
-}
-.tet-ghost-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 1.4rem;
-  border: 1px solid #fff6;
-  border-radius: 999px;
-  background: #042e252b;
-  color: #fffaeb;
-  font-weight: 700;
-  transition: background-color 0.2s;
-}
-.tet-ghost-button:hover {
-  background: #fff2;
-}
-:is(.tet-gold-button, .tet-ghost-button):focus-visible {
-  outline: 2px solid #e8c278;
-  outline-offset: 3px;
+  font-display: swap;
 }

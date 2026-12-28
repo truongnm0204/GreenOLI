@@ -76,7 +76,6 @@ export default async function ProductPage({
     <ProductPurchaseProvider product={product}>
       {/* Chỉ breadcrumb — H1 nằm ở hero, tránh trùng tên SP */}
       <PageHeader
-        compact
         breadcrumb={[
           { label: "Cửa hàng", href: "/cua-hang" },
           ...(category
@@ -87,8 +86,7 @@ export default async function ProductPage({
       />
 
       {/* Hero */}
-      <section className="relative overflow-hidden py-12 md:py-16 lg:py-20">
-        <div className="bg-blob bg-blob-secondary -left-20 top-0 h-[400px] w-[400px] opacity-10" />
+      <section className="relative overflow-hidden py-6 md:py-10">
         <ProductVariantPanel
           product={product}
           categoryName={category?.name}
@@ -128,7 +126,6 @@ export default async function ProductPage({
         id="thong-so"
         className="relative scroll-mt-28 overflow-hidden bg-surface-light py-12 md:py-16"
       >
-        <div className="bg-blob bg-blob-primary -right-40 top-0 h-[500px] w-[500px] opacity-10" />
         <div className="container-page relative z-10 space-y-8">
           <MotionWrapper delay={0.05} direction="up">
             <div className="max-w-3xl">

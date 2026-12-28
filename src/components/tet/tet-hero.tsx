@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { preload } from "react-dom";
 import Image from "next/image";
-import Link from "next/link";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { TetGoatScene } from "./tet-goat-scene";
 import { TET_SLIDES } from "./tet-slides";
@@ -13,6 +14,14 @@ const SWIPE_MIN_PX = 45;
 
 /** Slider đầu trang chủ. Slide 1 render sẵn từ server; ảnh slide khác chỉ tải khi rảnh. */
 export function TetHero() {
+  for (const weight of [400, 700]) {
+    preload(`/theme/tet/fonts/playfair-${weight}.woff2`, {
+      as: "font",
+      type: "font/woff2",
+      crossOrigin: "anonymous",
+    });
+  }
+
   const [index, setIndex] = React.useState(0);
   const [paused, setPaused] = React.useState(false);
   const [held, setHeld] = React.useState(false);
@@ -90,20 +99,20 @@ export function TetHero() {
       <div className="tet-hero-copy-wrap">
         <div key={index} className={cn("tet-hero-copy", moved && "tet-hero-copy-in")} aria-live={paused ? "polite" : "off"}>
           <span className="tet-hero-ornament" aria-hidden>
-            <span className="tet-blossom" />
+            <span className="theme-mark" />
           </span>
           <h1>
             {slide.lead} <strong data-long={index > 0}>{slide.title}</strong>
           </h1>
           <p>{slide.description}</p>
           <div className="tet-hero-actions">
-            <Link href={slide.cta.href} className="tet-gold-button">
+            <Button href={slide.cta.href} variant="accent" className="h-12">
               {slide.cta.label}
-            </Link>
+            </Button>
             {slide.secondaryCta ? (
-              <Link href={slide.secondaryCta.href} className="tet-ghost-button">
+              <Button href={slide.secondaryCta.href} variant="glass" className="h-12">
                 {slide.secondaryCta.label}
-              </Link>
+              </Button>
             ) : null}
           </div>
         </div>

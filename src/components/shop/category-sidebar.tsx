@@ -1,7 +1,7 @@
 import Link from "next/link";
-import * as Icons from "lucide-react";
 import { getAllCategories } from "@/data/categories";
 import { cn } from "@/lib/cn";
+import { CategoryIcon } from "./category-icon";
 
 type Props = {
   activeSlug?: string;
@@ -23,11 +23,6 @@ export async function CategorySidebar({ activeSlug, className }: Props) {
       </h3>
       <ul className="space-y-1">
         {categories.map((cat) => {
-          const Icon =
-            (Icons as unknown as Record<
-              string,
-              React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>
-            >)[cat.iconKey] ?? Icons.Sparkles;
           const isActive = cat.slug === activeSlug;
           return (
             <li key={cat.slug}>
@@ -41,7 +36,7 @@ export async function CategorySidebar({ activeSlug, className }: Props) {
                 )}
                 aria-current={isActive ? "page" : undefined}
               >
-                <Icon className="size-4 flex-none" aria-hidden />
+                <CategoryIcon iconKey={cat.iconKey} className="size-4 flex-none" />
                 <span className="flex-1 line-clamp-1">{cat.name}</span>
               </Link>
             </li>

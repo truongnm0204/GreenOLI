@@ -9,7 +9,6 @@ import { ArticleProse } from "@/components/news/article-prose";
 import { NewsCard } from "@/components/news/news-card";
 import { Chip } from "@/components/ui/chip";
 import { MotionWrapper } from "@/components/ui/motion-wrapper";
-import { AnimatedText } from "@/components/motion/animated-text";
 import {
   getArticleBySlug,
   getRelatedArticles,
@@ -69,8 +68,7 @@ export default async function ArticlePage({
         ]}
       />
 
-      <article className="py-12 md:py-20 relative overflow-hidden">
-        <div className="bg-blob bg-blob-primary w-[300px] h-[300px] top-1/4 -right-20 opacity-10" />
+      <article className="py-8 md:py-12 relative overflow-hidden">
         <div className="container-page max-w-3xl mx-auto space-y-8 relative z-10">
           <MotionWrapper delay={0.1} direction="up" className="flex flex-wrap items-center gap-4 text-sm text-text-muted font-medium">
             <Chip variant="primary">{article.category}</Chip>
@@ -134,12 +132,11 @@ export default async function ArticlePage({
       </article>
 
       {related.length > 0 ? (
-        <section className="bg-surface-light py-16 md:py-24 relative overflow-hidden">
-          <div className="bg-blob bg-blob-secondary w-[400px] h-[400px] bottom-0 -left-20 opacity-10" />
+        <section className="bg-surface-light py-8 md:py-12 relative overflow-hidden">
           <div className="container-page relative z-10">
             <MotionWrapper delay={0.1} direction="up" className="mb-10">
               <h2 className="font-bold text-3xl md:text-4xl text-text-primary">
-                <AnimatedText text="Bài viết liên quan" />
+                Bài viết liên quan
               </h2>
             </MotionWrapper>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -176,4 +173,3 @@ export default async function ArticlePage({
     </>
   );
 }
-
