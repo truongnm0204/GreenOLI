@@ -294,6 +294,7 @@ docker compose -f docker-compose.vps.yml restart caddy # nạp lại Caddyfile
 - Sửa dữ liệu **ngoài** CMS (import bằng script, SQL): cache tự hết hạn sau vài phút; muốn thấy ngay thì chạy
   `docker compose -f docker-compose.vps.yml up -d --force-recreate web`.
 - `sitemap.xml` cập nhật chậm hơn, tối đa khoảng 5 phút.
+- Máy chủ cần đồng bộ giờ (NTP). Đồng hồ hệ thống bị nhảy khi web đang chạy thì nội dung vừa sửa có thể tới 5 phút mới hiện; `restart web` là hết.
 - Sau khi khởi động, web tự tạo sẵn trang và ảnh AVIF trong vài phút (log `[warm-cache]`), CPU cao lúc này là bình thường.
 - Copy file media đè lên ảnh **trùng tên**: xóa ảnh đã tối ưu rồi tạo lại web:
   `docker compose -f docker-compose.vps.yml exec web sh -c "rm -rf /app/.next/cache/images/*"`.

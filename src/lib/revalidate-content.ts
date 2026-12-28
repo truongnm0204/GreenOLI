@@ -1,4 +1,5 @@
 import { revalidateTag } from "next/cache";
+import { after } from "next/server";
 import type { CollectionConfig } from "payload";
 import { CONTENT_TAGS, type ContentTag } from "@/lib/data-cache";
 
@@ -21,9 +22,13 @@ const TAGS_BY_COLLECTION: Record<string, readonly ContentTag[]> = {
   documents: CONTENT_TAGS,
 };
 
+/**
+ * Xóa cache sau khi response đóng. Gọi `revalidateTag` trực tiếp thì mất tác dụng khi nhập Excel:
+ * route đó trả stream trước, dữ liệu ghi sau, lúc Next đã chốt danh sách tag cần xóa.
+ */
 function revalidate(tags: readonly ContentTag[]) {
   try {
-    tags.forEach((tag) => revalidateTag(tag));
+    after(() => tags.forEach((tag) => revalidateTag(tag)));
   } catch {
     // Chạy ngoài Next (payload run / migrate / seed): không có cache để xóa.
   }

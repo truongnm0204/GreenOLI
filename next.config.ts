@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
     // đủ ngắn khi admin thay ảnh trùng tên file.
     minimumCacheTTL: 86_400,
     // Chặn việc tạo vô số biến thể (?x=1..N, q=1..100) làm đầy đĩa và tốn CPU.
-    qualities: [75, 100],
+    qualities: [60, 75, 100],
     localPatterns: [{ pathname: "/**", search: "" }],
     remotePatterns: [
       // Stitch placeholder seed images we use during UI phase.

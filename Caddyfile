@@ -7,13 +7,17 @@
 }
 
 http://{$SITE_ADDRESS:greenoli.id.vn}, https://{$SITE_ADDRESS:greenoli.id.vn} {
-	encode zstd gzip
+	# "better": HTML nhỏ hơn gzip khoảng 18%, SVG lớn nhỏ hơn mức mặc định khoảng 20%.
+	encode {
+		zstd better
+		gzip
+	}
 
 	# Ảnh/tài liệu upload và file trong public/ (logo, hero...): trình duyệt giữ 1 ngày.
 	# Không đặt immutable vì admin có thể thay file trùng tên.
 	# /_next/static và /_next/image: Next tự đặt Cache-Control phù hợp.
 	@files {
-		path /api/media/file/* /api/documents/file/* /images/* /*.png /*.jpg /*.svg /*.webp /*.ico
+		path /api/media/file/* /api/documents/file/* /images/* /theme/* /*.png /*.jpg /*.svg /*.webp /*.ico
 		not path /_next/* /admin/*
 	}
 	header @files {
