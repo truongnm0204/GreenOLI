@@ -1,4 +1,5 @@
 import type { Brand } from "@/types/brand";
+import { cachedQuery } from "@/lib/data-cache";
 import { getPayloadClient } from "@/lib/payload-client";
 import { mediaUrl } from "@/lib/map-helpers";
 
@@ -18,7 +19,7 @@ const toBrand = (doc: BrandDoc): Brand => ({
   logo: mediaUrl(doc.logo),
 });
 
-export const getAllBrands = async (): Promise<Brand[]> => {
+export const getAllBrands = cachedQuery("getAllBrands", ["brands"], async (): Promise<Brand[]> => {
   const payload = await getPayloadClient();
   const { docs } = await payload.find({
     collection: "brands",
@@ -26,9 +27,9 @@ export const getAllBrands = async (): Promise<Brand[]> => {
     sort: "createdAt",
   });
   return (docs as BrandDoc[]).map(toBrand);
-};
+});
 
-export const getBrandBySlug = async (slug: string): Promise<Brand | undefined> => {
+export const getBrandBySlug = cachedQuery("getBrandBySlug", ["brands"], async (slug: string): Promise<Brand | undefined> => {
   const payload = await getPayloadClient();
   const { docs } = await payload.find({
     collection: "brands",
@@ -37,4 +38,4 @@ export const getBrandBySlug = async (slug: string): Promise<Brand | undefined> =
   });
   const doc = docs[0] as BrandDoc | undefined;
   return doc ? toBrand(doc) : undefined;
-};
+});

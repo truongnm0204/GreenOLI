@@ -1,4 +1,5 @@
 import type { Service } from "@/types/service";
+import { cachedQuery } from "@/lib/data-cache";
 import { getPayloadClient } from "@/lib/payload-client";
 import { mediaUrl } from "@/lib/map-helpers";
 
@@ -25,7 +26,7 @@ const toService = (doc: ServiceDoc): Service => ({
   image: mediaUrl(doc.image),
 });
 
-export const getAllServices = async (): Promise<Service[]> => {
+export const getAllServices = cachedQuery("getAllServices", ["services"], async (): Promise<Service[]> => {
   const payload = await getPayloadClient();
   const { docs } = await payload.find({
     collection: "services",
@@ -34,9 +35,9 @@ export const getAllServices = async (): Promise<Service[]> => {
     sort: "createdAt",
   });
   return (docs as ServiceDoc[]).map(toService);
-};
+});
 
-export const getServiceBySlug = async (
+export const getServiceBySlug = cachedQuery("getServiceBySlug", ["services"], async (
   slug: string,
 ): Promise<Service | undefined> => {
   const payload = await getPayloadClient();
@@ -48,4 +49,4 @@ export const getServiceBySlug = async (
   });
   const doc = docs[0] as ServiceDoc | undefined;
   return doc ? toService(doc) : undefined;
-};
+});

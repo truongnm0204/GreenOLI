@@ -1,3 +1,4 @@
+import { cachedQuery } from "@/lib/data-cache";
 import { getPayloadClient } from "@/lib/payload-client";
 import { mediaUrl } from "@/lib/map-helpers";
 
@@ -20,7 +21,7 @@ const toPartner = (doc: PartnerDoc): Partner => ({
 });
 
 /** Data layer partners: query Payload, map logo (media) → url string. */
-export const getAllPartners = async (): Promise<Partner[]> => {
+export const getAllPartners = cachedQuery("getAllPartners", ["partners"], async (): Promise<Partner[]> => {
   const payload = await getPayloadClient();
   const { docs } = await payload.find({
     collection: "partners",
@@ -29,4 +30,4 @@ export const getAllPartners = async (): Promise<Partner[]> => {
     sort: "createdAt",
   });
   return (docs as PartnerDoc[]).map(toPartner);
-};
+});

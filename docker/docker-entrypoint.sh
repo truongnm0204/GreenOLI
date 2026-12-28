@@ -42,6 +42,9 @@ if [ "$(id -u)" = "0" ]; then
   echo "[entrypoint] Fixing ownership on upload volumes for nextjs (uid 1001)..."
   mkdir -p /app/public/media /app/public/documents
   chown -R nextjs:nodejs /app/public/media /app/public/documents
+  # Optimized-image volume mounts as root too; Next must be able to write all of .next/cache.
+  mkdir -p /app/.next/cache/images
+  chown -R nextjs:nodejs /app/.next/cache
 fi
 
 # Dumps restored from local `payload dev` often contain a synthetic row:
@@ -86,6 +89,9 @@ if ! as_app sh -c 'yes n 2>/dev/null | npx payload migrate'; then
   echo "[entrypoint] ERROR: payload migrate failed. Check DATABASE_URI / POSTGRES_PASSWORD."
   exit 1
 fi
+
+# Background: render pages + optimized images once so first visitors do not wait.
+as_app node docker/warm-cache.mjs &
 
 echo "[entrypoint] Starting application: $*"
 if [ "$(id -u)" = "0" ]; then

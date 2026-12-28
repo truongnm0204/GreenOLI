@@ -26,6 +26,9 @@ type Params = { product: string };
 export const revalidate = 300;
 export const dynamicParams = true;
 
+/** Không dựng sẵn trang nào lúc build; mỗi trang được dựng ở lượt xem đầu rồi cache (ISR). */
+export const generateStaticParams = async (): Promise<Params[]> => [];
+
 export async function generateMetadata({
   params,
 }: {
@@ -51,7 +54,7 @@ export default async function ProductPage({
   const product = await getProductBySlug(slug);
   if (!product) notFound();
   const category = await getCategoryBySlug(product.category);
-  const relatedResult = await getRelatedProducts(product.slug);
+  const relatedResult = await getRelatedProducts(product.slug, 4);
   const related = relatedResult.products;
 
   const hasDescription = Boolean(product.description);

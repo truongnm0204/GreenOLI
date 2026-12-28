@@ -9,6 +9,7 @@ import sharp from "sharp";
 
 import { collections } from "./src/collections/index.ts";
 import { SiteSettings } from "./src/globals/site-settings.ts";
+import { MailSettings } from "./src/globals/mail-settings.ts";
 import { viAdminOverrides } from "./src/lib/payload-i18n-vi.ts";
 import { migrations } from "./src/migrations/index.ts";
 
@@ -45,7 +46,7 @@ export default buildConfig({
     },
   },
   collections,
-  globals: [SiteSettings],
+  globals: [SiteSettings, MailSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   sharp,
@@ -56,6 +57,8 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URI || "",
       max: POOL_MAX,
+      // DB treo thì báo lỗi sớm thay vì để request xếp hàng vô hạn.
+      connectionTimeoutMillis: 10_000,
     },
     // Production / Docker: entrypoint runs `payload migrate` — needs this list.
     // Dev still uses drizzle push when NODE_ENV !== 'production'.

@@ -7,11 +7,22 @@
 # App (internal): web:3000
 # Public: Caddy :80/:443 → https://your-domain
 
+# Giới hạn log để không đầy đĩa VPS.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
     image: postgres:16-alpine
     container_name: greenoli-postgres
     restart: unless-stopped
+    # DB nhỏ (vài chục MB): 256MB shared_buffers là đủ giữ toàn bộ trong RAM.
+    command: postgres -c shared_buffers=256MB -c effective_cache_size=768MB -c max_connections=50
+    mem_limit: 1g
+    logging: *logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-greenoli}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
@@ -36,6 +47,8 @@ services:
         NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:?Set NEXT_PUBLIC_SERVER_URL}
     container_name: greenoli-web
     restart: unless-stopped
+    mem_limit: 3g
+    logging: *logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -51,12 +64,21 @@ services:
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
-      SMTP_FROM: ${SMTP_FROM:-}
-      LEAD_NOTIFY_EMAIL: ${LEAD_NOTIFY_EMAIL:-}
+      # Tên cũ SMTP_FROM / LEAD_NOTIFY_EMAIL vẫn dùng được nếu .env chưa đổi.
+      MAIL_FROM: ${MAIL_FROM:-${SMTP_FROM:-}}
+      MAIL_ADMIN_TO: ${MAIL_ADMIN_TO:-${LEAD_NOTIFY_EMAIL:-}}
       NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+      # Kết nối Postgres tối đa của app.
+      DB_POOL_MAX: ${DB_POOL_MAX:-10}
+      # Heap JS; phần còn lại của mem_limit dành cho sharp (nén ảnh) và buffer.
+      NODE_OPTIONS: --max-old-space-size=1536
+      # Caddy nén gzip/zstd, Node không nén lặp lại.
+      NEXT_COMPRESS: "false"
     volumes:
       - greenoli_media:/app/public/media
       - greenoli_documents:/app/public/documents
+      # Ảnh AVIF/WebP đã tối ưu, giữ qua các lần deploy (chỉ thư mục images, không giữ data cache).
+      - greenoli_image_cache:/app/.next/cache/images
     # Only reachable on Docker network; Caddy proxies public traffic.
     expose:
       - "3000"
@@ -77,6 +99,8 @@ services:
     image: caddy:2-alpine
     container_name: greenoli-caddy
     restart: unless-stopped
+    mem_limit: 256m
+    logging: *logging
     depends_on:
       web:
         condition: service_started
@@ -96,5 +120,6 @@ volumes:
   greenoli_pgdata:
   greenoli_media:
   greenoli_documents:
+  greenoli_image_cache:
   caddy_data:
   caddy_config:

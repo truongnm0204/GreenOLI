@@ -8,7 +8,7 @@ import { MotionWrapper } from "@/components/ui/motion-wrapper";
 import { ShopTabs } from "@/components/shop/shop-tabs";
 import { getAllCategories } from "@/data/categories";
 import { getAllBrands } from "@/data/brands";
-import { findProducts, getAllProducts, getFeaturedProducts } from "@/data/products";
+import { findProducts, getFeaturedProducts } from "@/data/products";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/json-ld";
 import {

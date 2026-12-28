@@ -1,22 +1,19 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { getPayloadClient } from "@/lib/payload-client";
 import { ContactSchema } from "@/lib/contact-schema";
-import { sendLeadNotification } from "@/lib/mailer";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { sendLeadMails } from "@/lib/mailer";
+import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 /**
  * POST /api/contact — nhận contact form:
  * 1. rate-limit theo IP  2. honeypot chống bot  3. validate zod
- * 4. lưu lead vào DB      5. gửi email best-effort (lỗi email không chặn lưu lead)
+ * 4. lưu lead vào DB      5. trả kết quả, rồi mới gửi mail (SMTP lỗi/chậm không ảnh hưởng khách)
  */
-export async function POST(req: NextRequest) {
-  // IP từ proxy header (Vercel/nginx) để rate-limit.
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown";
 
-  if (!checkRateLimit(ip)) {
+const MINUTE = 60_000;
+
+export async function POST(req: NextRequest) {
+  if (!checkRateLimit(`ip:${clientIp(req.headers)}`, 5, MINUTE)) {
     return NextResponse.json(
       { ok: false, error: "Bạn gửi quá nhiều lần. Vui lòng thử lại sau ít phút." },
       { status: 429 },
@@ -61,8 +58,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Email best-effort: không chặn phản hồi thành công nếu SMTP lỗi.
-  void sendLeadNotification(data);
+  // Mỗi địa chỉ chỉ nhận tối đa 3 mail xác nhận/giờ, tránh bị lợi dụng để dội mail người khác.
+  // Vượt hạn mức vẫn lưu lead và báo quản lý.
+  const confirmCustomer = checkRateLimit(`mail:${data.email.toLowerCase()}`, 3, 60 * MINUTE);
+  after(() => sendLeadMails(data, { confirmCustomer }));
 
   return NextResponse.json({ ok: true });
 }

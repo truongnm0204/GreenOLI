@@ -1,3 +1,4 @@
+import { cachedQuery } from "@/lib/data-cache";
 import { getPayloadClient } from "@/lib/payload-client";
 
 export type GalleryItem = {
@@ -22,7 +23,7 @@ const toGalleryItem = (doc: GalleryDoc): GalleryItem => {
 };
 
 /** Data layer gallery: query Payload, map image (media) → src + alt. */
-export const getGallery = async (): Promise<GalleryItem[]> => {
+export const getGallery = cachedQuery("getGallery", ["gallery"], async (): Promise<GalleryItem[]> => {
   const payload = await getPayloadClient();
   const { docs } = await payload.find({
     collection: "gallery",
@@ -31,4 +32,4 @@ export const getGallery = async (): Promise<GalleryItem[]> => {
     sort: "createdAt",
   });
   return (docs as GalleryDoc[]).map(toGalleryItem);
-};
+});
