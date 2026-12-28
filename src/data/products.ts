@@ -2,9 +2,8 @@ import type { Where } from "payload";
 import type { Product, PackagingOption } from "@/types/product";
 import { cachedQuery } from "@/lib/data-cache";
 import { getPayloadClient } from "@/lib/payload-client";
+import { foldSearchText } from "@/lib/search-text";
 import { mediaUrl, mediaItems, valueList, relSlug } from "@/lib/map-helpers";
-import { getAllBrands } from "@/data/brands";
-import { getAllCategories } from "@/data/categories";
 import {
   SHOP_PAGE_SIZE,
   normalizeSearchTerm,
@@ -268,52 +267,19 @@ export type FindProductsResult = {
   totalPages: number;
 };
 
-function buildTextSearchClause(term: string): Where {
-  return {
-    or: [
-      { name: { contains: term } },
-      { shortDescription: { contains: term } },
-      { "tags.value": { contains: term } },
-    ],
-  };
-}
-
-function buildTextSearchClauseWithoutTags(term: string): Where {
-  return {
-    or: [
-      { name: { contains: term } },
-      { shortDescription: { contains: term } },
-    ],
-  };
-}
-
-function buildFindWhere(
-  input: {
-    searchTerm: string;
-    categorySlug?: string;
-    brandSlug?: string;
-  },
-  includeTags: boolean,
-): Where | undefined {
+function buildFindWhere({ searchTerm, categorySlug, brandSlug }: CatalogQuery): Where | undefined {
   const and: Where[] = [];
 
-  if (input.categorySlug) {
-    and.push({ "category.slug": { equals: input.categorySlug } });
-  }
-  if (input.brandSlug) {
-    and.push({ "brand.slug": { equals: input.brandSlug } });
-  }
-  if (input.searchTerm) {
-    and.push(
-      includeTags
-        ? buildTextSearchClause(input.searchTerm)
-        : buildTextSearchClauseWithoutTags(input.searchTerm),
-    );
+  if (categorySlug) and.push({ "category.slug": { equals: categorySlug } });
+  if (brandSlug) and.push({ "brand.slug": { equals: brandSlug } });
+  // Tên + mô tả ngắn + thẻ, không dấu: "chuot" cũng ra "Diệt Chuột".
+  if (searchTerm) {
+    // % và _ là ký tự đại diện của ILIKE: tìm đúng như người dùng gõ.
+    const term = foldSearchText(searchTerm).replace(/[\\%_]/g, "\\$&");
+    and.push({ searchText: { contains: term } });
   }
 
-  if (and.length === 0) return undefined;
-  if (and.length === 1) return and[0];
-  return { and };
+  return and.length ? { and } : undefined;
 }
 
 /** Tham số đã chuẩn hoá, cũng là khóa cache. */
@@ -326,65 +292,32 @@ type CatalogQuery = {
   sort: ShopSort;
 };
 
-const queryCatalog = async ({
-  searchTerm,
-  categorySlug,
-  brandSlug,
-  page,
-  pageSize,
-  sort,
-}: CatalogQuery): Promise<FindProductsResult> => {
+/**
+ * Cache cả từ khóa bất kỳ: cache nằm trong RAM có giới hạn (cache-handler.cjs). Tag "products" còn
+ * gắn vào trang ISR chứa kết quả, thiếu nó thì sửa sản phẩm xong trang tìm kiếm vẫn cũ.
+ */
+const queryCatalog = cachedQuery("queryCatalog", ["products"], async (query: CatalogQuery): Promise<FindProductsResult> => {
   const payload = await getPayloadClient();
-
-  const runFind = async (includeTags: boolean) =>
-    payload.find({
-      ...LIST_QUERY,
-      where: buildFindWhere({ searchTerm, categorySlug, brandSlug }, includeTags),
-      limit: pageSize,
-      page,
-      sort: payloadSortFromShopSort(sort),
-    });
-
-  let result;
-  try {
-    result = await runFind(true);
-  } catch (err) {
-    // Nested array path may be unsupported by the adapter — degrade gracefully.
-    console.warn(
-      "[findProducts] tags search path failed; falling back to name + shortDescription",
-      err,
-    );
-    result = await runFind(false);
-  }
+  const result = await payload.find({
+    ...LIST_QUERY,
+    where: buildFindWhere(query),
+    limit: query.pageSize,
+    page: query.page,
+    sort: payloadSortFromShopSort(query.sort),
+  });
 
   return {
     products: (result.docs as ProductDoc[]).map(toProduct),
-    page: result.page ?? page,
-    pageSize,
+    page: result.page ?? query.page,
+    pageSize: query.pageSize,
     totalDocs: result.totalDocs ?? 0,
     totalPages: result.totalPages ?? 0,
   };
-};
-
-const queryCatalogCached = cachedQuery("queryCatalog", ["products"], queryCatalog);
-
-const MAX_CACHED_PAGE = 50;
-
-/** Chỉ cache tổ hợp có thật; từ khóa và slug/trang tùy ý trên URL sẽ làm đầy đĩa. */
-const isCacheable = async (query: CatalogQuery): Promise<boolean> => {
-  if (query.searchTerm || query.page > MAX_CACHED_PAGE) return false;
-  const [categories, brands] = await Promise.all([getAllCategories(), getAllBrands()]);
-  return (
-    (!query.categorySlug || categories.some((c) => c.slug === query.categorySlug)) &&
-    (!query.brandSlug || brands.some((b) => b.slug === query.brandSlug))
-  );
-};
+});
 
 /**
  * Server-side catalog query: search + category + brand + sort + pagination.
  * Does not load the full catalog client-side.
- * Tags path (`tags.value`) is attempted first; on query failure falls back to
- * name + shortDescription only so listing never hard-fails.
  */
 export const findProducts = async (
   input: FindProductsInput = {},
@@ -401,5 +334,5 @@ export const findProducts = async (
     sort: input.sort ?? "newest",
   };
 
-  return (await isCacheable(query)) ? queryCatalogCached(query) : queryCatalog(query);
+  return queryCatalog(query);
 };

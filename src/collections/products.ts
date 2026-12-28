@@ -12,6 +12,7 @@ import { FullBleedImageBlock } from "./blocks/full-bleed-image.block";
 import { TwoColumnBlock } from "./blocks/two-column.block";
 import { CtaBannerBlock } from "./blocks/cta-banner.block";
 import { normalizeDescriptionVideos } from "@/lib/normalize-description-videos";
+import { productSearchText } from "@/lib/search-text";
 import { VideoPasteFeature } from "@/features/video-paste/feature.server";
 import { ImagePasteFeature } from "@/features/image-paste/feature.server";
 
@@ -73,8 +74,17 @@ export const Products: CollectionConfig = {
         return data;
       },
     ],
+    beforeChange: [
+      // Cập nhật một phần (PATCH) chỉ có field được sửa: lấy phần còn lại từ bản đang lưu.
+      ({ data, originalDoc }) => ({
+        ...data,
+        searchText: productSearchText({ ...originalDoc, ...data }),
+      }),
+    ],
   },
   fields: [
+    // Cột tìm kiếm không dấu, tự sinh. Index trigram: migration 20261229_add_products_search_text.
+    { name: "searchText", type: "text", hidden: true },
     {
       name: "isFeatured",
       type: "checkbox",
