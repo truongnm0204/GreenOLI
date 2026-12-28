@@ -47,6 +47,13 @@ if [ "$(id -u)" = "0" ]; then
   chown -R nextjs:nodejs /app/.next/cache
 fi
 
+# Volume shared with Caddy (docker-compose.vps.yml): Caddy serves these files without going through Node.
+# Not fatal: Caddy falls back to Next for files missing from the volume.
+if [ "$(id -u)" = "0" ] && [ -d /srv/static ]; then
+  node docker/publish-static.mjs /app/static-export /srv/static \
+    || echo "[entrypoint] WARN: could not publish static files, Next will serve them instead."
+fi
+
 # Dumps restored from local `payload dev` often contain a synthetic row:
 #   payload_migrations.batch = -1  (name usually "dev")
 # `payload migrate` then prompts interactively and hangs in Docker (no TTY).

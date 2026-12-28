@@ -228,7 +228,7 @@ docker compose -f docker-compose.vps.yml exec -T postgres \
 
 Nếu lỗi role/owner: dump đã `--no-owner --no-acl` nên thường ổn với user `greenoli`.
 
-Sau restore, **tạo lại** container web để bỏ cache trang cũ (`restart` không xóa cache):
+Sau restore, khởi động lại container web để bỏ cache trang cũ:
 
 ```bash
 docker compose -f docker-compose.vps.yml up -d --force-recreate web
@@ -292,13 +292,15 @@ docker compose -f docker-compose.vps.yml restart caddy # nạp lại Caddyfile
 
 - Trang public được cache (ISR). Lưu nội dung trong `/admin` là trang liên quan cập nhật ở lần tải kế tiếp.
 - Sửa dữ liệu **ngoài** CMS (import bằng script, SQL): cache tự hết hạn sau vài phút; muốn thấy ngay thì chạy
-  `docker compose -f docker-compose.vps.yml up -d --force-recreate web`.
+  `docker compose -f docker-compose.vps.yml restart web`.
 - `sitemap.xml` cập nhật chậm hơn, tối đa khoảng 5 phút.
 - Máy chủ cần đồng bộ giờ (NTP). Đồng hồ hệ thống bị nhảy khi web đang chạy thì nội dung vừa sửa có thể tới 5 phút mới hiện; `restart web` là hết.
 - Sau khi khởi động, web tự tạo sẵn trang và ảnh AVIF trong vài phút (log `[warm-cache]`), CPU cao lúc này là bình thường.
 - Copy file media đè lên ảnh **trùng tên**: xóa ảnh đã tối ưu rồi tạo lại web:
   `docker compose -f docker-compose.vps.yml exec web sh -c "rm -rf /app/.next/cache/images/*"`.
-- Bot quét URL rác có thể làm cache lớn dần. Xem: `docker compose -f docker-compose.vps.yml exec web du -sh /app/.next`; dọn bằng `--force-recreate web`.
+- Trang đã cache (gồm kết quả tìm kiếm, phân trang) nằm trong RAM, tối đa 150MB, trang ít dùng tự bị loại; không ghi đĩa. `restart web` là xóa hết.
+- Caddy đọc thẳng JS/CSS/font, file `public/` (volume `greenoli_static`, web tự chép vào mỗi lần khởi động) và ảnh/tài liệu upload (volume media/documents, chỉ đọc), không qua Node. File `public/` và upload được trình duyệt giữ 1 ngày.
+- Tìm kiếm sản phẩm không phân biệt dấu và hoa/thường, tìm trên cột `products.search_text` (có index trigram). Cột tự cập nhật khi lưu trong CMS hoặc nhập Excel; sửa tên sản phẩm bằng SQL thì phải sửa cả cột này.
 - Nếu sau này bật proxy Cloudflare (mây cam) trước Caddy, phải khai báo `trusted_proxies` trong Caddyfile; nếu không, giới hạn 5 lần gửi form/phút sẽ tính chung cho nhiều khách.
 - Giới hạn RAM (VPS 8GB): web 3GB, Postgres 1GB, Caddy 256MB. Xem thực tế: `docker stats`.
 - Đo tải: `k6 run -e BASE_URL=https://<domain-staging> scripts/load-test/storefront.k6.js` (100 người đồng thời).

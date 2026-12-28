@@ -79,6 +79,8 @@ services:
       - greenoli_documents:/app/public/documents
       # Ảnh AVIF/WebP đã tối ưu, giữ qua các lần deploy (chỉ thư mục images, không giữ data cache).
       - greenoli_image_cache:/app/.next/cache/images
+      # JS/CSS/font và public/: entrypoint chép vào đây cho Caddy phục vụ thẳng.
+      - greenoli_static:/srv/static
     # Only reachable on Docker network; Caddy proxies public traffic.
     expose:
       - "3000"
@@ -113,6 +115,9 @@ services:
       CADDY_EMAIL: ${CADDY_EMAIL:-admin@greenoli.id.vn}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - greenoli_static:/srv/static:ro
+      - greenoli_media:/srv/uploads/media:ro
+      - greenoli_documents:/srv/uploads/documents:ro
       - caddy_data:/data
       - caddy_config:/config
 
@@ -121,5 +126,6 @@ volumes:
   greenoli_media:
   greenoli_documents:
   greenoli_image_cache:
+  greenoli_static:
   caddy_data:
   caddy_config:

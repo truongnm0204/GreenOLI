@@ -3,6 +3,7 @@
  *   k6 run -e BASE_URL=https://staging.example.com scripts/load-test/storefront.k6.js
  *   MODE=browse (mặc định): có thời gian đọc trang 1-3s, lần đầu tải cả JS/CSS/ảnh.
  *   MODE=stress: không nghỉ, chỉ tải HTML — tìm trần chịu tải.
+ *   SEARCH=random: từ khóa 2 chữ cái ngẫu nhiên thay cho 5 từ cố định, phần lớn không có sẵn trong cache.
  */
 import http from "k6/http";
 import { check, sleep } from "k6";
@@ -30,6 +31,8 @@ export const options = {
     "http_req_duration{kind:html}": ["p(95)<1000"],
     // Khai báo để k6 in số liệu riêng từng loại trang/asset.
     "http_req_duration{kind:asset}": ["p(95)<3000"],
+    "http_req_duration{asset:build}": ["p(95)<3000"],
+    "http_req_duration{asset:image}": ["p(95)<3000"],
     "http_req_duration{page:home}": ["p(95)<1000"],
     "http_req_duration{page:shop}": ["p(95)<1000"],
     "http_req_duration{page:category}": ["p(95)<1000"],
@@ -59,6 +62,8 @@ export function setup() {
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const TERMS = ["icon", "gel", "chuột", "muỗi", "bayer"];
+const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
+const searchTerm = () => (__ENV.SEARCH === "random" ? pick(LETTERS) + pick(LETTERS) : pick(TERMS));
 
 function nextPage({ products, categories }) {
   const r = Math.random();
@@ -66,7 +71,7 @@ function nextPage({ products, categories }) {
   if (r < 0.45) return ["shop", "/cua-hang"];
   if (r < 0.6) return ["category", pick(categories)];
   if (r < 0.9) return ["product", pick(products)];
-  return ["search", `/cua-hang?q=${encodeURIComponent(pick(TERMS))}`];
+  return ["search", `/cua-hang?q=${encodeURIComponent(searchTerm())}`];
 }
 
 /** JS/CSS/font + 6 ảnh đầu, giống lần truy cập đầu của trình duyệt. */
@@ -74,8 +79,11 @@ function loadAssets(html) {
   const files = html.match(/\/_next\/static\/[^"'\\\s)]+\.(?:js|css|woff2)/g) || [];
   const images = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
   const urls = uniq([...files, ...uniq(images).filter((u) => u.startsWith("/")).slice(0, 6)]);
-  const params = { headers: { Accept: "image/avif,image/webp,*/*", "Accept-Encoding": "gzip" }, tags: { kind: "asset", name: "asset" } };
-  const res = http.batch(urls.map((u) => ["GET", BASE + u, null, params]));
+  const headers = { Accept: "image/avif,image/webp,*/*", "Accept-Encoding": "gzip" };
+  const res = http.batch(urls.map((u) => {
+    const asset = u.startsWith("/_next/static/") ? "build" : "image";
+    return ["GET", BASE + u, null, { headers, tags: { kind: "asset", asset, name: asset } }];
+  }));
   check(res, { "asset 200": (all) => all.every((x) => x.status === 200) });
 }
 

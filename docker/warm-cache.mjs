@@ -4,9 +4,6 @@
  * làm trước để khách đầu tiên sau deploy không phải chờ. Lỗi ở đây không ảnh hưởng app.
  */
 const BASE = `http://127.0.0.1:${process.env.PORT || 3000}`;
-/** Đủ cho điện thoại 2-3x và card trên desktop; cỡ lớn hơn tạo khi có người cần. */
-const MAX_IMAGE_WIDTH = 1200;
-
 async function get(path, accept) {
   const res = await fetch(BASE + path, { headers: { accept }, signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
@@ -37,8 +34,7 @@ async function warm() {
     try {
       const html = await (await get(page, "text/html")).text();
       for (const [url] of html.matchAll(/\/_next\/image\?url=[^"\s]+/g)) {
-        const path = url.replaceAll("&amp;", "&");
-        if (Number(/[&]w=(\d+)/.exec(path)?.[1]) <= MAX_IMAGE_WIDTH) images.add(path);
+        images.add(url.replaceAll("&amp;", "&"));
       }
     } catch {
       failed++;
