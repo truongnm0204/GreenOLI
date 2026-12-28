@@ -13,21 +13,67 @@ http://{$SITE_ADDRESS:greenoli.id.vn}, https://{$SITE_ADDRESS:greenoli.id.vn} {
 		gzip
 	}
 
-	# Ảnh/tài liệu upload và file trong public/ (logo, hero...): trình duyệt giữ 1 ngày.
-	# Không đặt immutable vì admin có thể thay file trùng tên.
-	# /_next/static và /_next/image: Next tự đặt Cache-Control phù hợp.
-	@files {
-		path /api/media/file/* /api/documents/file/* /images/* /theme/* /*.png /*.jpg /*.svg /*.webp /*.ico
-		not path /_next/* /admin/*
+	# File tĩnh đọc thẳng từ volume, không qua Node. File không có trên đĩa thì chuyển cho Next.
+	# JS/CSS/font: tên chứa hash nên giữ vĩnh viễn. Bản .br/.gz được nén sẵn lúc build image.
+	@build {
+		method GET HEAD
+		path /_next/static/*
+		file {
+			root /srv/static
+		}
 	}
-	header @files {
-		Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
-		match status 200 206 304
+	handle @build {
+		header Cache-Control "public, max-age=31536000, immutable"
+		root * /srv/static
+		file_server {
+			precompressed br gzip
+		}
+	}
+
+	# File trong public/ (logo, ảnh, theme): 1 ngày, vì có thể thay nội dung mà giữ tên.
+	@public {
+		method GET HEAD
+		not path / */
+		file {
+			root /srv/static
+		}
+	}
+	handle @public {
+		header Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+		root * /srv/static
+		file_server {
+			precompressed br gzip
+		}
+	}
+
+	# Ảnh/tài liệu upload trong CMS. Không immutable vì admin có thể thay file trùng tên.
+	@uploads {
+		method GET HEAD
+		path_regexp upload ^/(?:api/(media|documents)/file|(media|documents))/([^/]+)$
+	}
+	handle @uploads {
+		@exists file {
+			root /srv/uploads
+			try_files /{re.upload.1}{re.upload.2}/{re.upload.3}
+		}
+		handle @exists {
+			header Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+			# SVG có thể chứa script: chặn chạy khi mở trực tiếp.
+			@svg path *.svg
+			header @svg Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+			root * /srv/uploads
+			rewrite * {file_match.relative}
+			file_server
+		}
+		handle {
+			reverse_proxy web:3000
+		}
 	}
 
 	# Next.js + Payload (container name / service: web)
-	reverse_proxy web:3000
-
+	handle {
+		reverse_proxy web:3000
+	}
 
 	header {
 		# Basic hardening (safe defaults)

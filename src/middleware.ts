@@ -1,18 +1,24 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { encodeListingFilters } from "@/lib/listing-filters";
 
 /** /cua-hang, /cua-hang/<danh-mục>, /cua-hang/hang/<hãng> */
 const SHOP_LISTING = /^\/cua-hang(?:\/hang)?(?:\/[^/]+)?$/;
+/** Đường dẫn nội bộ của rewrite bên dưới, không có link nào trỏ tới. */
+const INTERNAL_LISTING = /^\/cua-hang\/(?:.+\/)?tat-ca(?:\/|$)/;
 
 /**
- * Trang danh sách không có bộ lọc -> bản tĩnh `/tat-ca` (ISR, nhẹ CPU hơn nhiều).
- * Có ?q=, ?page=... thì giữ trang gốc, render theo từng request.
+ * Trang danh sách -> bản ISR `/tat-ca` (nhẹ CPU hơn nhiều vì không render lại mỗi request).
+ * Có ?q=, ?page=... thì bộ lọc được gói vào đường dẫn: `/tat-ca/<bộ lọc>`.
  */
 function nextOrStaticListing(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  if (search || !SHOP_LISTING.test(pathname)) return NextResponse.next();
+  const { pathname, searchParams } = request.nextUrl;
+  if (!SHOP_LISTING.test(pathname)) return NextResponse.next();
+  const filters = encodeListingFilters(searchParams);
+  if (filters === null) return NextResponse.next();
   const url = request.nextUrl.clone();
-  url.pathname = `${pathname}/tat-ca`;
+  url.pathname = filters ? `${pathname}/tat-ca/${filters}` : `${pathname}/tat-ca`;
+  url.search = "";
   return NextResponse.rewrite(url);
 }
 
@@ -39,6 +45,9 @@ export function middleware(request: NextRequest) {
     }
     return passthrough;
   }
+
+  // Chặn gọi thẳng: mỗi chuỗi lọc rác sẽ thành một trang ISR, đẩy trang thật ra khỏi cache.
+  if (INTERNAL_LISTING.test(pathname)) return new NextResponse(null, { status: 404 });
 
   const res = nextOrStaticListing(request);
 

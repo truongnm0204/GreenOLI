@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
 
@@ -14,6 +15,8 @@ const nextConfig: NextConfig = {
     // Mặc định 60 giây khiến ảnh bị mã hoá lại liên tục. 1 ngày: đủ lâu để đỡ CPU,
     // đủ ngắn khi admin thay ảnh trùng tên file.
     minimumCacheTTL: 86_400,
+    // Bỏ cỡ 2048/3840 mặc định: ảnh gốc hầu hết dưới 1920px nên chỉ tốn CPU nén thêm bản trùng.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     // Chặn việc tạo vô số biến thể (?x=1..N, q=1..100) làm đầy đĩa và tốn CPU.
     qualities: [60, 75, 100],
     localPatterns: [{ pathname: "/**", search: "" }],
@@ -30,6 +33,9 @@ const nextConfig: NextConfig = {
       { protocol: "http", hostname: "127.0.0.1" },
     ],
   },
+  // Trang ISR chỉ giữ trong RAM (lý do trong file). Khởi động lại thì docker/warm-cache.mjs tạo lại.
+  cacheHandler: path.join(process.cwd(), "cache-handler.cjs"),
+  cacheMaxMemorySize: 150 * 1024 * 1024,
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },

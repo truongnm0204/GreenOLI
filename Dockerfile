@@ -42,6 +42,9 @@ ENV NEXT_PUBLIC_SERVER_URL=$NEXT_PUBLIC_SERVER_URL
 # the real DB and caches them (ISR).
 RUN BUILD_WITHOUT_DB=1 npm run build && node docker/remove-dbless-prerender.mjs
 
+# JS/CSS/font + public/ with precompressed .br/.gz, served by Caddy (see docker-entrypoint.sh).
+RUN node docker/export-static.mjs
+
 # ---- runner ----
 FROM base AS runner
 WORKDIR /app
@@ -65,13 +68,14 @@ COPY --from=prod-deps --chown=nextjs:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=nextjs:nodejs /app/package.json /app/package-lock.json ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder /app/static-export ./static-export
 COPY --from=builder --chown=nextjs:nodejs /app/payload.config.ts ./payload.config.ts
 COPY --from=builder --chown=nextjs:nodejs /app/src ./src
-COPY --from=builder --chown=nextjs:nodejs /app/next.config.ts ./next.config.ts
+COPY --from=builder --chown=nextjs:nodejs /app/next.config.ts /app/cache-handler.cjs ./
 COPY --from=builder --chown=nextjs:nodejs /app/tsconfig.json ./tsconfig.json
 COPY --from=builder --chown=nextjs:nodejs /app/next-env.d.ts ./next-env.d.ts
 
-COPY --chown=nextjs:nodejs docker/warm-cache.mjs ./docker/warm-cache.mjs
+COPY --chown=nextjs:nodejs docker/warm-cache.mjs docker/publish-static.mjs ./docker/
 COPY docker/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
   && chown nextjs:nodejs /usr/local/bin/docker-entrypoint.sh
