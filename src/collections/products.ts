@@ -83,7 +83,7 @@ export const Products: CollectionConfig = {
     ],
   },
   fields: [
-    // Cột tìm kiếm không dấu, tự sinh. Index trigram: migration 20261229_add_products_search_text.
+    // Cột tìm kiếm không dấu, tự sinh. Index trigram: migration 20261229_add_products_search_text và payload.config.ts.
     { name: "searchText", type: "text", hidden: true },
     {
       name: "isFeatured",

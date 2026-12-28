@@ -2,6 +2,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 import { postgresAdapter } from "@payloadcms/db-postgres";
+import { index } from "@payloadcms/db-postgres/drizzle/pg-core";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { vi } from "@payloadcms/translations/languages/vi";
 import { buildConfig } from "payload";
@@ -60,6 +61,23 @@ export default buildConfig({
       // DB treo thì báo lỗi sớm thay vì để request xếp hàng vô hạn.
       connectionTimeoutMillis: 10_000,
     },
+    // Khai báo lại index của migration 20261229_add_products_search_text: thiếu nó thì mỗi lần
+    // chạy dev, drizzle push coi index là thừa và xoá. Production vẫn chỉ tạo index qua migration.
+    extensions: ["pg_trgm"],
+    afterSchemaInit: [
+      ({ schema, extendTable }) => {
+        extendTable({
+          table: schema.tables.products,
+          extraConfig: (table) => ({
+            products_search_text_trgm_idx: index("products_search_text_trgm_idx").using(
+              "gin",
+              table.searchText.op("gin_trgm_ops"),
+            ),
+          }),
+        });
+        return schema;
+      },
+    ],
     // Production / Docker: entrypoint runs `payload migrate` — needs this list.
     // Dev still uses drizzle push when NODE_ENV !== 'production'.
     prodMigrations: migrations,
