@@ -74,10 +74,11 @@ export function createMediaImporter(payload: Payload, images: ImageSource, dryRu
 
     stats.uploaded += 1;
     if (dryRun) return existing?.id ?? 0;
-    // Bản ghi còn nhưng file trên đĩa đã mất: nạp lại file cho đúng bản ghi đó.
+    // Tới đây bản ghi hoặc file trên đĩa đang thiếu một bên (hoặc cả hai). Cho ghi đè để giữ đúng tên,
+    // tránh Payload tự thêm hậu tố "-1" khiến lần nhập sau không nhận ra ảnh.
     const saved = existing
       ? await payload.update({ collection: "media", id: existing.id, data: {}, file, overwriteExistingFiles: true })
-      : await payload.create({ collection: "media", data: { alt }, file });
+      : await payload.create({ collection: "media", data: { alt }, file, overwriteExistingFiles: true });
     return saved.id;
   };
 
