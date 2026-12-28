@@ -2,7 +2,8 @@ import type { CollectionConfig } from "payload";
 
 /**
  * Collection leads: liên hệ từ contact form (phase 04 nối vào).
- * Bảo mật: public KHÔNG đọc được (chỉ admin authenticated). Create để ngỏ cho form gửi.
+ * Bảo mật: public KHÔNG đọc được (chỉ admin authenticated). Form gửi qua /api/contact (Local API);
+ * REST/GraphQL không cho khách tạo trực tiếp vì sẽ né honeypot và rate limit.
  */
 export const Leads: CollectionConfig = {
   slug: "leads",
@@ -14,7 +15,7 @@ export const Leads: CollectionConfig = {
     read: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),
-    create: () => true,
+    create: ({ req }) => Boolean(req.user),
   },
   admin: {
     group: "Hệ thống",

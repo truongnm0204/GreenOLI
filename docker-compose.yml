@@ -57,8 +57,9 @@ services:
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
-      SMTP_FROM: ${SMTP_FROM:-}
-      LEAD_NOTIFY_EMAIL: ${LEAD_NOTIFY_EMAIL:-}
+      # Tên cũ SMTP_FROM / LEAD_NOTIFY_EMAIL vẫn dùng được nếu .env chưa đổi.
+      MAIL_FROM: ${MAIL_FROM:-${SMTP_FROM:-}}
+      MAIL_ADMIN_TO: ${MAIL_ADMIN_TO:-${LEAD_NOTIFY_EMAIL:-}}
     volumes:
       # Durable CMS uploads (align with WORKDIR /app/public/...)
       - greenoli_media:/app/public/media

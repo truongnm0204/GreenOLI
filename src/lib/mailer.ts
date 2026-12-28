@@ -1,81 +1,72 @@
 import nodemailer from "nodemailer";
 import type { ContactValues } from "@/lib/contact-schema";
+import { getPayloadClient } from "@/lib/payload-client";
+import { parseRecipients } from "@/lib/mail-recipients";
+import { adminLeadMail, customerConfirmationMail, type MailContent } from "@/lib/mail-templates";
 
 /**
- * Mailer qua SMTP (Nodemailer). Cấu hình từ SMTP_* env.
- * Dùng gửi email thông báo lead mới tới LEAD_NOTIFY_EMAIL.
+ * Gửi mail qua SMTP (Nodemailer), cấu hình bằng SMTP_* và MAIL_* trong env.
+ * Tên cũ SMTP_FROM / LEAD_NOTIFY_EMAIL vẫn dùng được cho server đã cấu hình trước.
  */
 
-const smtpConfigured = Boolean(
-  process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS,
-);
+const env = process.env;
+const port = Number(env.SMTP_PORT) || 587;
+const from = env.MAIL_FROM || env.SMTP_FROM || env.SMTP_USER;
 
-const transporter = smtpConfigured
+const transporter = env.SMTP_HOST
   ? nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT) || 587,
-      // 465 = SMTPS (secure); các port khác (587/25) dùng STARTTLS.
-      secure: Number(process.env.SMTP_PORT) === 465,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
+      host: env.SMTP_HOST,
+      port,
+      // 465 = TLS ngay từ đầu; 587/25 nâng cấp bằng STARTTLS.
+      secure: port === 465,
+      // SMTP thử nghiệm (maildev) không cần đăng nhập.
+      auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
     })
   : null;
 
-const escapeHtml = (s: string): string =>
-  s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-
-/**
- * Gửi email thông báo lead mới. Trả false nếu SMTP chưa cấu hình hoặc gửi lỗi
- * (caller coi email là best-effort, không chặn việc lưu lead).
- */
-export async function sendLeadNotification(lead: ContactValues): Promise<boolean> {
-  const to = process.env.LEAD_NOTIFY_EMAIL;
-  if (!transporter || !to) {
-    console.warn("[mailer] SMTP/LEAD_NOTIFY_EMAIL chưa cấu hình — bỏ qua gửi email.");
-    return false;
-  }
-
-  const rows: Array<[string, string]> = [
-    ["Họ tên", lead.fullName],
-    ["Email", lead.email],
-    ["Điện thoại", lead.phone],
-    ["Chủ đề", lead.subject],
-    ["Nội dung", lead.message],
-  ];
-
-  const html = `
-    <h2>Yêu cầu liên hệ mới từ website Oli Xanh</h2>
-    <table cellpadding="8" style="border-collapse:collapse;font-family:sans-serif">
-      ${rows
-        .map(
-          ([k, v]) =>
-            `<tr><td style="border:1px solid #ddd;font-weight:600">${k}</td>` +
-            `<td style="border:1px solid #ddd">${escapeHtml(v)}</td></tr>`,
-        )
-        .join("")}
-    </table>
-  `;
-
-  const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
-
+/** Email quản lý: ưu tiên giá trị trong CMS, trống thì lấy env. */
+async function adminRecipients(): Promise<string[]> {
   try {
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
-      to,
-      replyTo: lead.email,
-      subject: `[Liên hệ] ${lead.subject} — ${lead.fullName}`,
-      text,
-      html,
-    });
-    return true;
+    const payload = await getPayloadClient();
+    const settings = await payload.findGlobal({ slug: "mail-settings" });
+    const fromCms = parseRecipients(settings.adminRecipients);
+    if (fromCms.length) return fromCms;
   } catch (err) {
-    console.error("[mailer] Gửi email lead thất bại:", err);
-    return false;
+    console.error("[mailer] Không đọc được Cài đặt mail, dùng env:", err);
   }
+  return parseRecipients(env.MAIL_ADMIN_TO || env.LEAD_NOTIFY_EMAIL);
+}
+
+/** Gửi một mail; lỗi chỉ ghi log để không ảnh hưởng mail còn lại. */
+async function send(label: string, to: string[], mail: MailContent, replyTo?: string) {
+  if (!to.length) {
+    console.warn(`[mailer] Không có người nhận cho mail ${label}, bỏ qua.`);
+    return;
+  }
+  try {
+    await transporter!.sendMail({ from, to, replyTo, ...mail });
+  } catch (err) {
+    console.error(`[mailer] Gửi mail ${label} thất bại:`, err);
+  }
+}
+
+/** Gửi mail thông báo cho quản lý và (tuỳ chọn) mail xác nhận cho khách. Không throw. */
+export async function sendLeadMails(
+  lead: ContactValues,
+  { confirmCustomer }: { confirmCustomer: boolean },
+): Promise<void> {
+  if (!transporter || !from) {
+    console.warn("[mailer] Chưa cấu hình SMTP_HOST/MAIL_FROM, bỏ qua gửi mail.");
+    return;
+  }
+  const admins = await adminRecipients();
+  await Promise.all([
+    send("quản lý", admins, adminLeadMail(lead), lead.email),
+    confirmCustomer
+      ? send("khách hàng", [lead.email], customerConfirmationMail(lead), admins[0])
+      : undefined,
+  ]);
 }

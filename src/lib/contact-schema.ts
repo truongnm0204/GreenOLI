@@ -9,10 +9,11 @@ export const ContactSchema = z.object({
     .string()
     .min(2, "Vui lòng nhập họ và tên đầy đủ")
     .max(100, "Tên quá dài"),
-  email: z.string().email("Email không hợp lệ"),
+  email: z.string().email("Email không hợp lệ").max(254, "Email quá dài"),
   phone: z
     .string()
     .min(9, "Số điện thoại không hợp lệ")
+    .max(30, "Số điện thoại quá dài")
     .regex(/^[+0-9\s().-]+$/, "Chỉ chấp nhận số và ký tự +()-."),
   subject: z.string().min(3, "Vui lòng nhập chủ đề").max(120),
   message: z
