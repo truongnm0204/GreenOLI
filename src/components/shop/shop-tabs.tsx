@@ -1,85 +1,40 @@
 "use client";
 
 import * as React from "react";
-import { CategoryCard } from "./category-card";
-import { BrandCard } from "./brand-card";
-import type { Category } from "@/types/category";
-import type { Brand } from "@/types/brand";
 import { cn } from "@/lib/cn";
-import { motion, AnimatePresence } from "framer-motion";
 
-type ShopTabsProps = {
-  categories: Category[];
-  brands: Brand[];
+type ShopTab = {
+  label: string;
+  /** Nội dung render sẵn từ server. */
+  content: React.ReactNode;
 };
 
-export function ShopTabs({ categories, brands }: ShopTabsProps) {
-  const [activeTab, setActiveTab] = React.useState<"category" | "brand">("category");
+export function ShopTabs({ tabs }: { tabs: ShopTab[] }) {
+  const [active, setActive] = React.useState(0);
 
   return (
-    <div className="space-y-8">
-      <div className="flex justify-center">
-        <div className="inline-flex bg-surface-container-lowest p-1 rounded-full shadow-sm border border-border-soft">
+    <div className="space-y-6">
+      <div className="mx-auto flex w-fit rounded-full border border-border-soft bg-surface-container-lowest p-1">
+        {tabs.map(({ label }, index) => (
           <button
-            onClick={() => setActiveTab("category")}
+            key={label}
+            type="button"
+            aria-pressed={index === active}
+            onClick={() => setActive(index)}
             className={cn(
-              "px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300",
-              activeTab === "category" 
-                ? "bg-primary text-on-primary shadow-sm" 
-                : "text-text-muted hover:text-text-primary hover:bg-surface-light"
+              "rounded-full px-4 py-2.5 text-sm font-semibold transition-colors md:px-6",
+              index === active
+                ? "bg-primary text-on-primary"
+                : "text-text-muted hover:text-text-primary",
             )}
           >
-            Theo mục đích sử dụng
+            {label}
           </button>
-          <button
-            onClick={() => setActiveTab("brand")}
-            className={cn(
-              "px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300",
-              activeTab === "brand" 
-                ? "bg-primary text-on-primary shadow-sm" 
-                : "text-text-muted hover:text-text-primary hover:bg-surface-light"
-            )}
-          >
-            Theo hãng
-          </button>
-        </div>
+        ))}
       </div>
-
-      <AnimatePresence mode="wait">
-        {activeTab === "category" ? (
-          <motion.div
-            key="category"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {categories.map((cat) => (
-              <CategoryCard key={cat.slug} category={cat} />
-            ))}
-          </motion.div>
-        ) : (
-          <motion.div
-            key="brand"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {brands.length > 0 ? (
-              brands.map((brand) => (
-                <BrandCard key={brand.slug} brand={brand} />
-              ))
-            ) : (
-              <div className="col-span-full py-12 text-center text-text-muted">
-                <p>Đang cập nhật danh sách hãng...</p>
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div key={active} className="animate-fade-in">
+        {tabs[active].content}
+      </div>
     </div>
   );
 }

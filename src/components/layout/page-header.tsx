@@ -1,74 +1,40 @@
 import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
-import { cn } from "@/lib/cn";
 
 type PageHeaderProps = {
   /** Bỏ trống khi trang đã có H1 riêng (vd trang SP) — chỉ hiện breadcrumb. */
   title?: string;
   description?: string;
-  breadcrumb?: BreadcrumbItem[];
-  className?: string;
-  align?: "left" | "center";
-  /** compact: ít padding — dùng khi chỉ breadcrumb */
-  compact?: boolean;
+  breadcrumb: BreadcrumbItem[];
+  /** panel: dải nền đậm của theme; plain: tiêu đề gọn trên nền trang. */
+  tone?: "plain" | "panel";
 };
 
-export function PageHeader({
-  title,
-  description,
-  breadcrumb,
-  className,
-  align = "left",
-  compact,
-}: PageHeaderProps) {
-  const onlyCrumb = !title && !description;
-  const isCompact = compact ?? onlyCrumb;
-
-  return (
-    <header
-      className={cn(
-        "relative overflow-hidden border-b border-primary/20 tet:border-b-0",
-        isCompact ? "py-6 md:py-8 tet:py-5" : "py-12 md:py-16 tet:pt-6 tet:pb-0",
-        className,
-      )}
-      style={{
-        background:
-          "var(--section-bg, linear-gradient(135deg, #e8f5c8 0%, #f0fadf 40%, #eaf6d5 100%))",
-      }}
-    >
-      <div className="pointer-events-none absolute inset-0 z-0 botanical-leaf-pattern opacity-80" />
-      <div className="container-page relative z-10">
-        {breadcrumb && breadcrumb.length > 0 ? (
-          <Breadcrumb
-            items={breadcrumb}
-            className={cn("animate-fade-in", title || description ? "mb-6" : "mb-0")}
-          />
-        ) : null}
-        {title || description ? (
-          <div
-            className={cn(
-              "max-w-3xl",
-              align === "center" && "mx-auto text-center",
-            )}
-          >
-            {title ? (
-              <h1
-                className="text-3xl font-bold tracking-tight text-text-primary md:text-4xl lg:text-5xl animate-fade-up tet:text-primary-dark tet:lg:text-[2.6rem]"
-                style={{ animationDelay: "40ms" }}
-              >
-                {title}
-              </h1>
-            ) : null}
-            {description ? (
-              <p
-                className="mt-4 text-base leading-relaxed text-text-muted md:text-lg animate-fade-up"
-                style={{ animationDelay: "120ms" }}
-              >
-                {description}
-              </p>
-            ) : null}
+/** Đầu trang dùng chung cho mọi trang con. */
+export function PageHeader({ title, description, breadcrumb, tone = "plain" }: PageHeaderProps) {
+  if (tone === "panel") {
+    return (
+      <header>
+        <Breadcrumb items={breadcrumb} className="container-page py-5" />
+        <div className="brand-panel py-9 md:py-12">
+          <div className="container-page">
+            <h1 className="text-3xl font-bold text-primary-light md:text-[2.75rem] md:leading-tight">
+              {title}
+            </h1>
+            {description ? <p className="mt-3 max-w-2xl">{description}</p> : null}
           </div>
-        ) : null}
-      </div>
+        </div>
+      </header>
+    );
+  }
+  return (
+    <header className="container-page pt-5">
+      <Breadcrumb items={breadcrumb} />
+      {title ? (
+        <h1 className="mt-6 max-w-4xl text-3xl font-bold text-primary-dark text-balance md:text-[2.6rem] md:leading-tight">
+          {title}
+        </h1>
+      ) : null}
+      {description ? <p className="mt-2 max-w-2xl text-text-muted">{description}</p> : null}
     </header>
   );
 }

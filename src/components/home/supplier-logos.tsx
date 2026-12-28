@@ -15,7 +15,7 @@ const LOGOS = [
 
 function LogoSet({ duplicate = false }: { duplicate?: boolean }) {
   return (
-    <ul className="tet-logos-set" aria-hidden={duplicate} data-duplicate={duplicate}>
+    <ul className="supplier-set" aria-hidden={duplicate} data-duplicate={duplicate}>
       {LOGOS.map(({ src, alt, ratio, height }) => (
         <li key={src}>
           <Image
@@ -31,7 +31,7 @@ function LogoSet({ duplicate = false }: { duplicate?: boolean }) {
 }
 
 /** Dải logo chạy ngang; dừng khi rê chuột, đứng yên khi người dùng tắt chuyển động. */
-export function TetSupplierLogos() {
+export function SupplierLogos() {
   return (
     <section
       aria-label="Thương hiệu phân phối"
@@ -40,8 +40,8 @@ export function TetSupplierLogos() {
       <h2 className="shrink-0 text-base font-bold text-primary-dark md:text-lg">
         Thương hiệu phân phối
       </h2>
-      <div className="tet-logos-window">
-        <div className="tet-logos-belt">
+      <div className="supplier-window">
+        <div className="supplier-belt">
           <LogoSet />
           <LogoSet duplicate />
         </div>

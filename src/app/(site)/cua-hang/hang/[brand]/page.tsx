@@ -109,7 +109,7 @@ export default async function BrandPage({
         ]}
       />
 
-      <section className="container-page py-12 md:py-16">
+      <section className="container-page py-8 md:py-12">
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-3">
             <div className="lg:sticky lg:top-28">

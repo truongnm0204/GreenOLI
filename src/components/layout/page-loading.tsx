@@ -1,10 +1,7 @@
-import Image from "next/image";
 import { cn } from "@/lib/cn";
 
-export type LoadingVariant = "page" | "catalog" | "product";
-
 const Block = ({ className }: { className: string }) => (
-  <div className={cn("tet-loading-block", className)} />
+  <div className={cn("skeleton-block", className)} />
 );
 
 function ProductTiles() {
@@ -17,21 +14,21 @@ function ProductTiles() {
   );
 }
 
-/** Màn chờ của giao diện Tết: khung xương cho cửa hàng/sản phẩm, huy hiệu dê vàng cho trang khác. */
-export function TetLoading({ variant }: { variant: LoadingVariant }) {
+/** Màn chờ cho loading.tsx: khung xương cho cửa hàng/sản phẩm, biểu tượng theme cho trang khác. */
+export function PageLoading({ variant = "page" }: { variant?: "page" | "catalog" | "product" }) {
   if (variant === "page") {
     return (
-      <div className="tet-loading-emblem-screen" role="status">
-        <div className="tet-loading-emblem">
-          <span className="tet-loading-ring" />
-          <Image src="/theme/tet/golden-goat.webp" alt="" width={190} height={127} sizes="190px" />
-        </div>
-        <p>Đang chuẩn bị giải pháp xanh…</p>
+      <div
+        className="brand-panel grid min-h-[calc(100dvh-68px)] place-content-center justify-items-center gap-7 p-6 text-center text-xl font-bold text-primary-light lg:min-h-[calc(100dvh-112px)]"
+        role="status"
+      >
+        <span className="theme-emblem theme-emblem-loading size-54" />
+        Đang chuẩn bị giải pháp xanh…
       </div>
     );
   }
   return (
-    <div className="container-page space-y-6 py-8" role="status">
+    <div className="container-page min-h-[150dvh] space-y-6 py-8" role="status">
       <span className="sr-only">Đang tải nội dung</span>
       {variant === "product" ? (
         <div className="grid gap-6 md:grid-cols-2 md:gap-12">

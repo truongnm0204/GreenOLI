@@ -1,0 +1,149 @@
+/* ---------------------------------------------------------------------------
+ * CSS dùng chung cho mọi theme; màu và hình trang trí lấy từ token của theme.
+ * Nạp ở layout, không dùng CSS module theo trang: Next 15.4 bỏ qua cuộn về đầu
+ * trang khi phần tử đầu tiên của trang là thẻ <link> stylesheet.
+ * ------------------------------------------------------------------------- */
+
+/* Khối nền đậm: CTA, đầu trang Giới thiệu, thẻ liên hệ, màn chờ, trang 404. */
+.brand-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--panel-bg);
+  color: #fffdf6;
+}
+.brand-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--panel-image) right center / cover no-repeat;
+  opacity: 0.17;
+  mix-blend-mode: luminosity;
+}
+
+/* Biểu tượng nhỏ của theme (lá / hoa mai), đứng trước tiêu đề section. */
+.section-title::before,
+.theme-mark {
+  content: "";
+  display: inline-block;
+  width: 0.86em;
+  height: 0.86em;
+  margin-right: 0.4em;
+  vertical-align: -0.08em;
+  background: var(--theme-mark) center / contain no-repeat;
+}
+
+/* Hình tròn mang logo (Mặc định) hoặc dê vàng (Tết). */
+.theme-emblem {
+  position: relative;
+  display: block;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  background: var(--theme-emblem) center / 80% auto no-repeat var(--theme-emblem-bg);
+}
+.theme-emblem-loading::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid transparent;
+  border-top-color: var(--color-primary-light);
+  border-radius: 50%;
+  animation: emblem-turn 1.5s linear infinite;
+}
+@keyframes emblem-turn {
+  to { transform: rotate(360deg); }
+}
+
+/* Nút nhấn trên nền đậm: ánh sáng lướt qua khi rê chuột, chỉ dùng transform. */
+.accent-button {
+  position: relative;
+  overflow: hidden;
+  background: var(--accent-bg);
+  box-shadow: inset 0 0 0 2px #fff2, 0 5px 18px #011e182e;
+}
+.accent-button::after {
+  content: "";
+  position: absolute;
+  inset: -80% 0;
+  background: linear-gradient(100deg, transparent 26%, #fffa 50%, transparent 74%);
+  transform: translateX(-120%);
+  transition: transform 0.78s;
+  pointer-events: none;
+}
+.accent-button:hover {
+  transform: translateY(-2px);
+}
+.accent-button:hover::after {
+  transform: translateX(120%);
+}
+
+/* Khung xương khi đang tải. */
+.skeleton-block {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--color-surface-container);
+}
+.skeleton-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, #fffc 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+}
+@keyframes skeleton-sweep {
+  to { transform: translateX(100%); }
+}
+
+/* Dải logo nhà cung cấp chạy ngang. */
+.supplier-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 6% 94%, transparent);
+}
+.supplier-belt {
+  display: flex;
+  width: max-content;
+  animation: supplier-belt 36s linear infinite;
+}
+.supplier-window:hover .supplier-belt {
+  animation-play-state: paused;
+}
+.supplier-set {
+  display: flex;
+  align-items: center;
+  gap: clamp(2.25rem, 5vw, 4.5rem);
+  padding-right: clamp(2.25rem, 5vw, 4.5rem);
+}
+.supplier-set li {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 56px;
+}
+.supplier-set img {
+  max-width: none;
+  mix-blend-mode: multiply;
+}
+@keyframes supplier-belt {
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .supplier-window {
+    mask-image: none;
+  }
+  .supplier-belt {
+    width: 100%;
+  }
+  .supplier-set {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0;
+  }
+  .supplier-set[data-duplicate="true"] {
+    display: none;
+  }
+}

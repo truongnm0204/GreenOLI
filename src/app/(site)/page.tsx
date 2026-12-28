@@ -1,13 +1,15 @@
 import Script from "next/script";
 import type { Metadata } from "next";
-import { FeaturedProductsSection } from "@/components/home/featured-products-section";
-import { HighlightBanner } from "@/components/home/highlight-banner";
+import { BenefitsStrip } from "@/components/home/benefits-strip";
 import { CategoryShowcase } from "@/components/home/category-showcase";
-import { PartnersMarquee } from "@/components/home/partners-marquee";
-import { GalleryCarousel } from "@/components/home/gallery-carousel";
-import { FaqSection } from "@/components/home/faq-section";
 import { ContactCta } from "@/components/home/contact-cta";
-import { TetHome } from "@/components/tet/tet-home";
+import { FaqSection } from "@/components/home/faq-section";
+import { FeaturedProductsSection } from "@/components/home/featured-products-section";
+import { HomeBanner } from "@/components/home/home-banner";
+import { IntroSection } from "@/components/home/intro-section";
+import { SectorSolutions } from "@/components/home/sector-solutions";
+import { SupplierLogos } from "@/components/home/supplier-logos";
+import { TetHero } from "@/components/tet/tet-hero";
 import { getActiveTheme } from "@/lib/site-theme";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/json-ld";
@@ -25,23 +27,19 @@ export const metadata: Metadata = buildMetadata({
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const isTet = (await getActiveTheme()) === "tet";
+  const theme = await getActiveTheme();
 
   return (
     <>
-      {isTet ? (
-        <TetHome />
-      ) : (
-        <>
-          <HighlightBanner />
-          <FeaturedProductsSection />
-          <CategoryShowcase />
-          <PartnersMarquee />
-          {/* <GalleryCarousel /> */}
-          <FaqSection />
-          <ContactCta />
-        </>
-      )}
+      {theme === "tet" ? <TetHero /> : <HomeBanner />}
+      <BenefitsStrip />
+      <CategoryShowcase />
+      <FeaturedProductsSection />
+      <SectorSolutions />
+      <SupplierLogos />
+      <IntroSection showLink />
+      <FaqSection />
+      <ContactCta />
       <Script
         id="ld-home-breadcrumb"
         type="application/ld+json"
