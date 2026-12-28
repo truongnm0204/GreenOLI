@@ -26,7 +26,7 @@ const PILLARS = [
 
 export function VisionMissionSection() {
   return (
-    <section className="relative bg-primary-dark overflow-hidden py-16 md:py-24 pt-32">
+    <section className="relative bg-primary-dark overflow-hidden py-16 md:py-24 pt-32 tet:pt-16 tet:md:pt-20">
 
       {/* Spotlight effect placeholder (static centered glow) */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-primary/20 blur-[120px] rounded-full pointer-events-none" />

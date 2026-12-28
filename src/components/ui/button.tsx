@@ -11,7 +11,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary:
     "bg-secondary text-on-secondary hover:bg-secondary-strong active:bg-secondary-strong/95 shadow-ambient",
   outline:
-    "border-2 border-secondary text-secondary bg-transparent hover:bg-secondary hover:text-on-secondary",
+    "border-2 border-secondary text-secondary bg-transparent hover:bg-secondary hover:text-on-secondary tet:border tet:border-secondary/35",
   ghost: "bg-transparent text-text-primary hover:bg-surface-container-low",
 };
 
@@ -47,7 +47,7 @@ export function Button(props: ButtonProps) {
     ...rest
   } = props;
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 font-semibold rounded-button",
+    "inline-flex items-center justify-center gap-2 font-semibold rounded-button tet:rounded-full",
     "transition-all duration-200 will-change-transform",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary",
     "disabled:opacity-50 disabled:pointer-events-none",

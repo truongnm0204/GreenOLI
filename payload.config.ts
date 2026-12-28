@@ -8,6 +8,7 @@ import { buildConfig } from "payload";
 import sharp from "sharp";
 
 import { collections } from "./src/collections/index.ts";
+import { SiteSettings } from "./src/globals/site-settings.ts";
 import { MailSettings } from "./src/globals/mail-settings.ts";
 import { viAdminOverrides } from "./src/lib/payload-i18n-vi.ts";
 import { migrations } from "./src/migrations/index.ts";
@@ -45,7 +46,7 @@ export default buildConfig({
     },
   },
   collections,
-  globals: [MailSettings],
+  globals: [SiteSettings, MailSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   sharp,

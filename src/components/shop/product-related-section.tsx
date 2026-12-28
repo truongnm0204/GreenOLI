@@ -70,7 +70,7 @@ export function ProductRelatedSection({
           )}
         </MotionWrapper>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 tet:grid-cols-2 tet:gap-3 tet:sm:gap-5">
           {products.map((p, idx) => (
             <MotionWrapper
               key={p.slug}

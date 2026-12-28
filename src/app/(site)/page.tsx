@@ -7,6 +7,8 @@ import { PartnersMarquee } from "@/components/home/partners-marquee";
 import { GalleryCarousel } from "@/components/home/gallery-carousel";
 import { FaqSection } from "@/components/home/faq-section";
 import { ContactCta } from "@/components/home/contact-cta";
+import { TetHome } from "@/components/tet/tet-home";
+import { getActiveTheme } from "@/lib/site-theme";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/json-ld";
 
@@ -22,16 +24,24 @@ export const metadata: Metadata = buildMetadata({
 //  sẽ treo khi DB chưa reachable trong lúc "Generating static pages".)
 export const revalidate = 300;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const isTet = (await getActiveTheme()) === "tet";
+
   return (
     <>
-      <HighlightBanner />
-      <FeaturedProductsSection />
-      <CategoryShowcase />
-      <PartnersMarquee />
-      {/* <GalleryCarousel /> */}
-      <FaqSection />
-      <ContactCta />
+      {isTet ? (
+        <TetHome />
+      ) : (
+        <>
+          <HighlightBanner />
+          <FeaturedProductsSection />
+          <CategoryShowcase />
+          <PartnersMarquee />
+          {/* <GalleryCarousel /> */}
+          <FaqSection />
+          <ContactCta />
+        </>
+      )}
       <Script
         id="ld-home-breadcrumb"
         type="application/ld+json"

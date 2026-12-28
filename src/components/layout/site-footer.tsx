@@ -35,7 +35,7 @@ export function SiteFooter({ categories }: { categories: NavCategory[] }) {
   return (
     <footer className="bg-primary-dark text-white border-t border-border-soft/20 relative overflow-hidden">
       <div
-        className="absolute top-0 left-1/4 w-96 h-96 bg-primary/20 blur-[100px] rounded-full pointer-events-none"
+        className="tet:hidden absolute top-0 left-1/4 w-96 h-96 bg-primary/20 blur-[100px] rounded-full pointer-events-none"
         aria-hidden
       />
 
@@ -44,7 +44,7 @@ export function SiteFooter({ categories }: { categories: NavCategory[] }) {
         <div className="lg:max-w-sm">
           <Link
             href="/"
-            className="flex items-center bg-white/5 p-2 rounded-xl backdrop-blur-sm w-fit"
+            className="flex items-center bg-white/5 p-2 rounded-xl backdrop-blur-sm w-fit tet:bg-transparent tet:p-0"
             aria-label="Trang chủ"
           >
             <Image
@@ -52,7 +52,7 @@ export function SiteFooter({ categories }: { categories: NavCategory[] }) {
               alt="Oli Xanh Logo"
               width={320}
               height={112}
-              className="w-48 lg:w-64 h-auto object-contain brightness-0 invert"
+              className="w-48 lg:w-64 tet:w-44 h-auto object-contain brightness-0 invert"
             />
           </Link>
           <p className="mt-6 text-sm text-white/70 leading-relaxed font-medium">
@@ -81,7 +81,7 @@ export function SiteFooter({ categories }: { categories: NavCategory[] }) {
 
         {/* Quick links */}
         <nav aria-label="Liên kết nhanh">
-          <h3 className="mb-5 font-bold text-lg text-white">Liên kết nhanh</h3>
+          <h3 className="mb-5 font-bold text-lg text-white tet:text-base tet:text-primary-light">Liên kết nhanh</h3>
           <ul className="space-y-3 text-sm text-white/70 font-medium">
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
@@ -98,7 +98,7 @@ export function SiteFooter({ categories }: { categories: NavCategory[] }) {
 
         {/* Categories */}
         <nav aria-label="Danh mục sản phẩm">
-          <h3 className="mb-5 font-bold text-lg text-white">Sản phẩm</h3>
+          <h3 className="mb-5 font-bold text-lg text-white tet:text-base tet:text-primary-light">Sản phẩm</h3>
           <ul className="space-y-3 text-sm text-white/70 font-medium">
             {categories.slice(0, 6).map((c) => (
               <li key={c.slug}>
@@ -123,7 +123,7 @@ export function SiteFooter({ categories }: { categories: NavCategory[] }) {
 
         {/* Contact */}
         <div>
-          <h3 className="mb-5 font-bold text-lg text-white">Liên hệ</h3>
+          <h3 className="mb-5 font-bold text-lg text-white tet:text-base tet:text-primary-light">Liên hệ</h3>
           <ul className="space-y-4 text-sm text-white/70 font-medium">
             <li className="flex gap-3">
               <MapPin
@@ -167,13 +167,13 @@ export function SiteFooter({ categories }: { categories: NavCategory[] }) {
         </div>
       </div>
 
-      <div className="border-t border-white/10 relative z-10 bg-black/20">
+      <div className="border-t border-white/10 relative z-10 bg-black/20 tet:bg-transparent">
         <div className="container-page py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-medium text-white/60">
           <p>
             © {new Date().getFullYear()} {SITE_CONFIG.name}. Mọi quyền được bảo
             lưu.
           </p>
-          <p>
+          <p className="tet:hidden">
             Thiết kế theo bộ nhận diện{" "}
             <span className="font-bold text-primary-light">
               Molecular Precision

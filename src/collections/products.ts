@@ -36,6 +36,9 @@ export const Products: CollectionConfig = {
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "category", "isFeatured"],
     description: "Quản lý danh mục sản phẩm, ảnh, quy cách đóng gói và tài liệu đính kèm.",
+    components: {
+      beforeListTable: ["/src/components/admin/product-excel-import#ProductExcelImport"],
+    },
   },
   hooks: {
     beforeValidate: [
@@ -107,13 +110,11 @@ export const Products: CollectionConfig = {
     {
       name: "shortDescription",
       type: "textarea",
-      required: true,
       label: "Mô tả ngắn",
     },
     {
       name: "longDescription",
       type: "textarea",
-      required: true,
       label: "Mô tả chi tiết",
     },
     mediaUploadField({
@@ -135,9 +136,9 @@ export const Products: CollectionConfig = {
         { name: "value", type: "text", required: true, label: "Giá trị" },
       ],
     },
-    { name: "composition", type: "textarea", required: true, label: "Thành phần" },
-    { name: "usage", type: "textarea", required: true, label: "Cách dùng" },
-    { name: "warning", type: "textarea", required: true, label: "Cảnh báo" },
+    { name: "composition", type: "textarea", label: "Thành phần" },
+    { name: "usage", type: "textarea", label: "Cách dùng" },
+    { name: "warning", type: "textarea", label: "Cảnh báo" },
     {
       name: "packagingOptions",
       type: "array",

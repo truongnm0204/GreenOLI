@@ -78,7 +78,7 @@ export default function ContactPage() {
 
           <div className="lg:col-span-2 space-y-6">
             <MotionWrapper delay={0.3} direction="up">
-              <Card className="space-y-6 p-8 rounded-[2rem] shadow-ambient hover-card-effect border-none">
+              <Card className="contact-card space-y-6 p-8 rounded-[2rem] shadow-ambient hover-card-effect border-none">
                 <h3 className="font-bold text-xl text-text-primary flex items-center gap-2">
                   <span className="w-2 h-6 rounded-full bg-primary inline-block" />
                   Thông tin liên hệ

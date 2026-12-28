@@ -7,6 +7,8 @@ import { VisionMissionSection } from "@/components/home/vision-mission";
 import { ContactCta } from "@/components/home/contact-cta";
 import { MotionWrapper } from "@/components/ui/motion-wrapper";
 import { AnimatedText } from "@/components/motion/animated-text";
+import { TetPageBanner } from "@/components/tet/tet-page-banner";
+import { getActiveTheme } from "@/lib/site-theme";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/json-ld";
 
@@ -19,10 +21,21 @@ export const metadata: Metadata = buildMetadata({
 
 export const revalidate = 300;
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const isTet = (await getActiveTheme()) === "tet";
+
   return (
     <>
-      <HeroSection />
+      {isTet ? (
+        <TetPageBanner
+          tone="emerald"
+          title="Về Oli Xanh"
+          description="Đối tác phân phối giải pháp kiểm soát côn trùng cho doanh nghiệp Việt Nam."
+          breadcrumb={[{ label: "Về Oli Xanh" }]}
+        />
+      ) : (
+        <HeroSection />
+      )}
       <IntroSection />
 
       <section className="container-page py-16 md:py-24">

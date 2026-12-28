@@ -8,6 +8,7 @@ import { getPayload, type BasePayload } from "payload";
 const emptyPayload = {
   find: async () => ({ docs: [], totalDocs: 0, totalPages: 0, page: 1 }),
   findByID: async () => null,
+  findGlobal: async () => ({}),
 } as unknown as BasePayload;
 
 /**

@@ -108,9 +108,11 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'site-settings': SiteSetting;
     'mail-settings': MailSetting;
   };
   globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'mail-settings': MailSettingsSelect<false> | MailSettingsSelect<true>;
   };
   locale: null;
@@ -292,8 +294,8 @@ export interface Product {
   name: string;
   category: number | Category;
   brand?: (number | null) | Brand;
-  shortDescription: string;
-  longDescription: string;
+  shortDescription?: string | null;
+  longDescription?: string | null;
   /**
    * Kéo thả hoặc chọn ảnh/video mới. File lưu trên máy chủ. "Chọn file đã tải trên máy chủ" chỉ tái dùng file local, không phải Cloudinary. Nhớ Lưu thay đổi.
    */
@@ -309,9 +311,9 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  composition: string;
-  usage: string;
-  warning: string;
+  composition?: string | null;
+  usage?: string | null;
+  warning?: string | null;
   /**
    * Thêm từng quy cách. Nhãn hiển thị tự sinh nếu để trống. Ảnh riêng nếu để trống sẽ dùng ảnh hero.
    */
@@ -918,6 +920,21 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Chọn giao diện hiển thị cho khách. Có hiệu lực ngay sau khi lưu.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * Mặc định: giao diện thường ngày. Tết: giao diện xuân Đinh Mùi 2027.
+   */
+  activeTheme: 'default' | 'tet';
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Email nhận thông báo khi khách gửi form tư vấn.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -931,6 +948,16 @@ export interface MailSetting {
   adminRecipients?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  activeTheme?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
