@@ -49,7 +49,7 @@
   aspect-ratio: 1;
   opacity: 0.54;
   translate: -50% -50%;
-  animation: tet-hero-orbit 135s linear infinite;
+  animation: tet-hero-orbit 60s linear infinite;
 }
 .tet-hero-idol {
   position: absolute;
@@ -70,6 +70,27 @@
 .tet-hero-idol[data-relief] img {
   visibility: hidden;
 }
+/* Hai đèn lồng tách khỏi ảnh nền; vị trí khớp đúng chỗ cũ, đung đưa quanh điểm treo. */
+.tet-hero-lantern {
+  position: absolute;
+  max-width: none;
+  transform-origin: 50% 0;
+  animation: tet-hero-sway 5.2s ease-in-out infinite;
+}
+.tet-hero-lantern-left {
+  left: 87.708%;
+  top: 6.494%;
+  width: 4.652%;
+  height: 31.169%;
+}
+.tet-hero-lantern-right {
+  left: 92.36%;
+  top: 11.948%;
+  width: 4.505%;
+  height: 32.208%;
+  animation-duration: 6.1s;
+  animation-delay: -2.3s;
+}
 .tet-hero[data-paused="true"] * {
   animation-play-state: paused !important;
 }
@@ -81,14 +102,24 @@
 @keyframes tet-hero-idol {
   0%,
   100% {
-    transform: translateY(-1.2%) rotate(-0.7deg);
+    transform: translateY(-1.8%) rotate(-0.8deg);
   }
   50% {
-    transform: translateY(1.4%) rotate(0.7deg);
+    transform: translateY(2%) rotate(0.8deg);
+  }
+}
+@keyframes tet-hero-sway {
+  0%,
+  100% {
+    transform: rotate(-3.6deg);
+  }
+  50% {
+    transform: rotate(3.6deg);
   }
 }
 
 .tet-hero-petals {
+  container-type: size;
   overflow: hidden;
   pointer-events: none;
 }
@@ -99,10 +130,11 @@
 }
 .tet-hero-petals i {
   width: clamp(5px, 0.72vw, 13px);
+  top: 0;
   height: clamp(9px, 1.04vw, 20px);
   border-radius: 80% 10% 70% 18%;
   background: linear-gradient(42deg, #b47510, #ffe865 65%, #fff5ce);
-  animation: tet-hero-petal 7.6s ease-in-out infinite;
+  animation: tet-hero-petal 11s linear infinite;
 }
 .tet-hero-petals b {
   width: 3px;
@@ -117,13 +149,16 @@
     opacity: 0;
     transform: translate3d(0, -20px, 0) rotate(0);
   }
-  25%,
-  70% {
+  12%,
+  80% {
     opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(var(--drift), 48cqh, 0) rotate(190deg);
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--drift), 190px, 0) rotate(250deg);
+    transform: translate3d(0, 100cqh, 0) rotate(380deg);
   }
 }
 @keyframes tet-hero-glow {
@@ -136,6 +171,22 @@
     opacity: 0.85;
     transform: scale(1);
   }
+}
+
+/* Lớp canvas hiệu ứng (cánh đào toàn trang, pháo hoa trong banner). */
+.tet-effect {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tet-effect-petals {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+.tet-effect-fireworks {
+  position: absolute;
+  inset: 0;
 }
 
 .tet-hero-copy-wrap {

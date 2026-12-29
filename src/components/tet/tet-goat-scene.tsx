@@ -3,7 +3,8 @@
 import * as React from "react";
 import Image from "next/image";
 
-const PETALS = [5, 46, 53, 62, 79, 88, 96];
+const PETALS = [5, 38, 46, 53, 62, 71, 79, 88, 96];
+const LANTERNS = ["left", "right"];
 const SPARKLES = 16;
 
 /** Chỉ bật khối dê 3D (WebGL) trên máy có chuột, đủ mạnh và không tiết kiệm dữ liệu. */
@@ -21,7 +22,7 @@ function canRunRelief(): boolean {
   );
 }
 
-/** Cảnh xuân: núi, trống đồng, dê vàng, cánh mai. Tọa độ theo khung 2042x770. */
+/** Cảnh xuân: núi, trống đồng, đèn lồng, dê vàng, cánh mai. Tọa độ theo khung 2042x770. */
 export function TetGoatScene({ active }: { active: boolean }) {
   const idolRef = React.useRef<HTMLDivElement>(null);
   const reliefRef = React.useRef<{ setActive(v: boolean): void; destroy(): void } | null>(null);
@@ -65,7 +66,7 @@ export function TetGoatScene({ active }: { active: boolean }) {
     <>
       <div className="tet-hero-land">
         <Image
-          src="/theme/tet/spring-valley.webp"
+          src="/theme/tet/spring-valley-backdrop.webp"
           alt=""
           fill
           priority
@@ -82,6 +83,18 @@ export function TetGoatScene({ active }: { active: boolean }) {
           loading="eager"
           className="tet-hero-drum"
         />
+        {LANTERNS.map((side) => (
+          <Image
+            key={side}
+            src={`/theme/tet/red-lantern-${side}.webp`}
+            alt=""
+            width={95}
+            height={248}
+            unoptimized
+            loading="eager"
+            className={`tet-hero-lantern tet-hero-lantern-${side}`}
+          />
+        ))}
         <div ref={idolRef} className="tet-hero-idol">
           <Image
             src="/theme/tet/golden-goat.webp"
@@ -99,9 +112,9 @@ export function TetGoatScene({ active }: { active: boolean }) {
               key={x}
               style={{
                 left: `${x}%`,
-                top: `${(i * 13) % 47}%`,
-                animationDelay: `${i * 0.9}s`,
-                ["--drift" as never]: `${i % 2 ? -44 : 32}px`,
+                animationDuration: `${9 + ((i * 5) % 7)}s`,
+                animationDelay: `${(i * 3.7) % 11}s`,
+                ["--drift" as never]: `${i % 2 ? -70 : 54}px`,
               }}
             />
           ))}

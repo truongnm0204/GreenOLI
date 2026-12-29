@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { TetEffectCanvas } from "./tet-effect-canvas";
 import { TetGoatScene } from "./tet-goat-scene";
 import { TET_SLIDES } from "./tet-slides";
 
@@ -13,7 +14,7 @@ const AUTOPLAY_MS = 7000;
 const SWIPE_MIN_PX = 45;
 
 /** Slider đầu trang chủ. Slide 1 render sẵn từ server; ảnh slide khác chỉ tải khi rảnh. */
-export function TetHero() {
+export function TetHero({ fireworks }: { fireworks: boolean }) {
   for (const weight of [400, 700]) {
     preload(`/theme/tet/fonts/playfair-${weight}.woff2`, {
       as: "font",
@@ -40,6 +41,12 @@ export function TetHero() {
     const timer = window.setTimeout(() => setIdle(true), 3500);
     return () => window.clearTimeout(timer);
   }, []);
+
+  // Nút tạm dừng cũng dừng các hiệu ứng canvas (cánh đào, pháo hoa).
+  React.useEffect(() => {
+    document.documentElement.toggleAttribute("data-motion-paused", paused);
+    return () => document.documentElement.removeAttribute("data-motion-paused");
+  }, [paused]);
 
   React.useEffect(() => {
     if (paused || held) return;
@@ -94,6 +101,7 @@ export function TetHero() {
             ) : null}
           </div>
         ))}
+        {fireworks ? <TetEffectCanvas kind="fireworks" /> : null}
       </div>
 
       <div className="tet-hero-copy-wrap">

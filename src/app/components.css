@@ -96,3 +96,24 @@
 @keyframes skeleton-sweep {
   to { transform: translateX(100%); }
 }
+
+/* Thanh tiến trình chuyển trang — nằm trên thanh cuộn trang. */
+.route-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 110;
+  height: 4px;
+  background: var(--color-primary-dark);
+  pointer-events: none;
+  transition: opacity 0.2s ease 0.08s;
+}
+.route-progress[data-done="true"] {
+  opacity: 0;
+}
+.route-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent-bg);
+  transform-origin: left;
+  transition: transform 0.16s linear;
+}

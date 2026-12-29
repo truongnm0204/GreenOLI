@@ -9,7 +9,7 @@ import { HomeBanner } from "@/components/home/home-banner";
 import { IntroSection } from "@/components/home/intro-section";
 import { SupplierLogos } from "@/components/home/supplier-logos";
 import { TetHero } from "@/components/tet/tet-hero";
-import { getActiveTheme } from "@/lib/site-theme";
+import { getSiteAppearance } from "@/lib/site-theme";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/json-ld";
 
@@ -26,11 +26,11 @@ export const metadata: Metadata = buildMetadata({
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const theme = await getActiveTheme();
+  const { theme, fireworks } = await getSiteAppearance();
 
   return (
     <>
-      {theme === "tet" ? <TetHero /> : <HomeBanner />}
+      {theme === "tet" ? <TetHero fireworks={fireworks} /> : <HomeBanner />}
       <BenefitsStrip />
       <CategoryShowcase />
       <FeaturedProductsSection />

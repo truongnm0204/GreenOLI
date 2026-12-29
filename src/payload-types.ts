@@ -933,6 +933,8 @@ export interface SiteSetting {
    * Mặc định: giao diện thường ngày. Tết: giao diện xuân Đinh Mùi 2027.
    */
   activeTheme: 'default' | 'tet';
+  peachPetals?: boolean | null;
+  fireworks?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -957,6 +959,8 @@ export interface MailSetting {
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   activeTheme?: T;
+  peachPetals?: T;
+  fireworks?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

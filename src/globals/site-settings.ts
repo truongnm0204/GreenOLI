@@ -17,7 +17,7 @@ const revalidateSite: GlobalAfterChangeHook = async ({ doc, req }) => {
   return doc;
 };
 
-/** Global site-settings: cấu hình chung của website, hiện có giao diện đang dùng. */
+/** Global site-settings: cấu hình chung của website: giao diện đang dùng và hiệu ứng Tết. */
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
   label: "Giao diện website",
@@ -42,6 +42,28 @@ export const SiteSettings: GlobalConfig = {
         description:
           "Mặc định: giao diện thường ngày. Tết: giao diện xuân Đinh Mùi 2027.",
       },
+    },
+    {
+      type: "collapsible",
+      label: "Hiệu ứng của giao diện Tết",
+      admin: {
+        description:
+          "Chỉ hiện khi đang dùng giao diện Tết. Tự tắt trên thiết bị đã bật chế độ giảm chuyển động.",
+      },
+      fields: [
+        {
+          name: "peachPetals",
+          type: "checkbox",
+          label: "Cánh hoa đào rơi (toàn trang)",
+          defaultValue: true,
+        },
+        {
+          name: "fireworks",
+          type: "checkbox",
+          label: "Pháo hoa (banner trang chủ)",
+          defaultValue: true,
+        },
+      ],
     },
   ],
 };
