@@ -7,20 +7,33 @@ import {
   type SiteTheme,
 } from "@/lib/site-theme-options";
 
+interface SiteAppearance {
+  theme: SiteTheme;
+  /** Hiệu ứng chỉ bật khi đang dùng giao diện Tết. */
+  peachPetals: boolean;
+  fireworks: boolean;
+}
+
 /**
- * Giao diện admin đang chọn. `cache` gộp các lần gọi trong cùng một request.
+ * Giao diện và hiệu ứng admin đang chọn. `cache` gộp các lần gọi trong cùng một request.
  * Lỗi đọc (vd. chưa chạy migration) → dùng giao diện mặc định, không làm sập trang.
  */
-export const getActiveTheme = cache(async (): Promise<SiteTheme> => {
+export const getSiteAppearance = cache(async (): Promise<SiteAppearance> => {
   try {
     const payload = await getPayloadClient();
-    const { activeTheme } = await payload.findGlobal({
+    const { activeTheme, peachPetals, fireworks } = await payload.findGlobal({
       slug: "site-settings",
       depth: 0,
     });
-    return isSiteTheme(activeTheme) ? activeTheme : DEFAULT_SITE_THEME;
+    const theme = isSiteTheme(activeTheme) ? activeTheme : DEFAULT_SITE_THEME;
+    const isTet = theme === "tet";
+    return {
+      theme,
+      peachPetals: isTet && peachPetals !== false,
+      fireworks: isTet && fireworks !== false,
+    };
   } catch (err) {
-    console.error("[getActiveTheme] dùng giao diện mặc định:", err);
-    return DEFAULT_SITE_THEME;
+    console.error("[getSiteAppearance] dùng giao diện mặc định:", err);
+    return { theme: DEFAULT_SITE_THEME, peachPetals: false, fireworks: false };
   }
 });

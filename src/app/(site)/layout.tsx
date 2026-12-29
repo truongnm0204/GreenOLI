@@ -1,17 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "@/app/globals.css";
+import { Suspense } from "react";
 import { preload } from "react-dom";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { FloatingSocialPanel } from "@/components/layout/floating-social-panel";
 import { ScrollProgress } from "@/components/layout/scroll-progress";
+import { RouteProgress } from "@/components/layout/route-progress";
+import { TetEffectCanvas } from "@/components/tet/tet-effect-canvas";
 import { MotionProvider } from "@/components/layout/motion-provider";
 import { GaScripts } from "@/components/analytics/ga-scripts";
 import { SITE_CONFIG } from "@/data/site-config";
 import { getAllCategories } from "@/data/categories";
 import { getAllBrands } from "@/data/brands";
-import { getActiveTheme } from "@/lib/site-theme";
+import { getSiteAppearance } from "@/lib/site-theme";
 import { SITE_THEMES } from "@/lib/site-theme-options";
 import { organizationSchema, websiteSchema } from "@/lib/json-ld";
 
@@ -61,9 +64,9 @@ export const metadata: Metadata = {
 };
 
 export async function generateViewport(): Promise<Viewport> {
-  const activeTheme = await getActiveTheme();
+  const { theme } = await getSiteAppearance();
   return {
-    themeColor: SITE_THEMES.find((t) => t.value === activeTheme)?.browserColor,
+    themeColor: SITE_THEMES.find((t) => t.value === theme)?.browserColor,
     width: "device-width",
     initialScale: 1,
   };
@@ -72,10 +75,10 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [categories, brands, theme] = await Promise.all([
+  const [categories, brands, { theme, peachPetals }] = await Promise.all([
     getAllCategories(),
     getAllBrands(),
-    getActiveTheme(),
+    getSiteAppearance(),
   ]);
   for (const font of FONTS) {
     preload(`/fonts/${font}.woff2`, {
@@ -129,7 +132,11 @@ export default async function RootLayout({
             __html: JSON.stringify(websiteSchema()),
           }}
         />
+        {peachPetals ? <TetEffectCanvas kind="petals" /> : null}
         <ScrollProgress />
+        <Suspense fallback={null}>
+          <RouteProgress />
+        </Suspense>
       </body>
     </html>
   );

@@ -97,53 +97,23 @@
   to { transform: translateX(100%); }
 }
 
-/* Dải logo nhà cung cấp chạy ngang. */
-.supplier-window {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 6% 94%, transparent);
+/* Thanh tiến trình chuyển trang — nằm trên thanh cuộn trang. */
+.route-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 110;
+  height: 4px;
+  background: var(--color-primary-dark);
+  pointer-events: none;
+  transition: opacity 0.2s ease 0.08s;
 }
-.supplier-belt {
-  display: flex;
-  width: max-content;
-  animation: supplier-belt 36s linear infinite;
+.route-progress[data-done="true"] {
+  opacity: 0;
 }
-.supplier-window:hover .supplier-belt {
-  animation-play-state: paused;
-}
-.supplier-set {
-  display: flex;
-  align-items: center;
-  gap: clamp(2.25rem, 5vw, 4.5rem);
-  padding-right: clamp(2.25rem, 5vw, 4.5rem);
-}
-.supplier-set li {
-  display: grid;
-  flex: none;
-  place-items: center;
-  height: 56px;
-}
-.supplier-set img {
-  max-width: none;
-  mix-blend-mode: multiply;
-}
-@keyframes supplier-belt {
-  to { transform: translateX(-50%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .supplier-window {
-    mask-image: none;
-  }
-  .supplier-belt {
-    width: 100%;
-  }
-  .supplier-set {
-    flex-wrap: wrap;
-    justify-content: center;
-    padding: 0;
-  }
-  .supplier-set[data-duplicate="true"] {
-    display: none;
-  }
+.route-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent-bg);
+  transform-origin: left;
+  transition: transform 0.16s linear;
 }

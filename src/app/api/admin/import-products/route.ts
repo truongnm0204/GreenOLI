@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { isAdminRequest } from "@/lib/is-admin-request";
 import { getPayloadClient } from "@/lib/payload-client";
 import { appendChunk, takeUpload } from "@/lib/product-import/chunked-upload";
 import { emptyImageSource, zipImageSource, type ImageSource } from "@/lib/product-import/image-source";
@@ -14,12 +15,6 @@ const fail = (error: string, status: number) => NextResponse.json({ ok: false, e
 
 /** Chỉ cho một lần nhập chạy tại một thời điểm (app chạy một tiến trình). */
 let running = false;
-
-const isAdmin = async (req: NextRequest) => {
-  const payload = await getPayloadClient();
-  const { user } = await payload.auth({ headers: req.headers });
-  return user?.collection === "users";
-};
 
 /** .xlsx và .zip đều bắt đầu bằng chữ ký ZIP "PK\x03\x04". */
 const hasZipSignature = (buffer: Buffer) => buffer.length > 4 && buffer.readUInt32BE(0) === 0x504b0304;
@@ -45,7 +40,7 @@ async function readImages(uploadId: FormDataEntryValue | null): Promise<ImageSou
  * Nhận từng phần của file ZIP ảnh (xem CHUNK_BYTES).
  */
 export async function PUT(req: NextRequest) {
-  if (!(await isAdmin(req))) return fail("Cần đăng nhập admin để nhập sản phẩm.", 401);
+  if (!(await isAdminRequest(req))) return fail("Cần đăng nhập admin để nhập sản phẩm.", 401);
   const length = Number(req.headers.get("content-length"));
   const offset = Number(req.nextUrl.searchParams.get("offset"));
   if (!length || length > CHUNK_BYTES || !Number.isSafeInteger(offset) || offset < 0) {
@@ -65,7 +60,7 @@ export async function PUT(req: NextRequest) {
  * Stream để giữ kết nối qua proxy khi nhập lâu.
  */
 export async function POST(req: NextRequest) {
-  if (!(await isAdmin(req))) return fail("Cần đăng nhập admin để nhập sản phẩm.", 401);
+  if (!(await isAdminRequest(req))) return fail("Cần đăng nhập admin để nhập sản phẩm.", 401);
 
   const length = Number(req.headers.get("content-length"));
   if (!length) return fail("Thiếu dung lượng file tải lên.", 411);

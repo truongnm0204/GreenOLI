@@ -127,6 +127,14 @@ export function ProductExcelImport() {
         Sản phẩm trùng slug được cập nhật, slug mới được tạo thêm. Ô trống không xoá nội dung đang có. Các sheet thông số, thẻ,
         chứng nhận, quy cách (nếu có trong file) thay toàn bộ danh sách cũ. Không sản phẩm nào bị xoá.
       </p>
+      <div>
+        <Button buttonStyle="secondary" el="anchor" margin={false} size="small" url={`${ENDPOINT}/template`}>
+          Tải file Excel mẫu
+        </Button>
+        <p style={{ ...hintStyle, marginTop: '0.35rem' }}>
+          File mẫu có sẵn 37 sản phẩm đang bán. Sửa hoặc thêm dòng rồi chọn lại file ở ô bên dưới.
+        </p>
+      </div>
       <form onSubmit={(event) => event.preventDefault()} ref={formRef} style={{ display: 'grid', gap: '1rem' }}>
         <label style={labelStyle}>
           <strong>File Excel (.xlsx, tối đa {MAX_EXCEL_MB} MB)</strong>
