@@ -229,7 +229,8 @@ body {
     scroll-behavior: auto;
   }
 
-  *,
+  /* .tet-ambient: cảnh Tết admin chủ động bật, có bản chậm riêng trong tet-hero.css. */
+  :where(:not(.tet-ambient, .tet-ambient *)),
   ::before,
   ::after {
     animation: none !important;

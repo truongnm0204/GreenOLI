@@ -420,3 +420,25 @@
     display: none;
   }
 }
+
+/* Thiết bị bật "giảm chuyển động": cảnh trang trí vẫn chạy nhưng chậm và ít hơn. */
+@media (prefers-reduced-motion: reduce) {
+  .tet-hero-drum {
+    animation-duration: 120s;
+  }
+  .tet-hero-lantern {
+    animation-duration: 11s;
+  }
+  .tet-hero-idol {
+    animation: none;
+  }
+  .tet-hero-petals i {
+    animation-duration: 20s !important;
+  }
+  .tet-hero-petals b {
+    animation-duration: 9s;
+  }
+  .tet-hero-petals :nth-child(even) {
+    display: none;
+  }
+}

@@ -15,12 +15,17 @@ const MAX_DPR = 1.5;
 /**
  * Chạy hiệu ứng trên canvas: tối đa 40 khung/giây, dừng hẳn khi tab ẩn hoặc
  * canvas ra ngoài màn hình, đứng yên khi khách bấm "Tạm dừng chuyển động".
+ * `light`: bản ít hạt, chậm và thưa hơn cho thiết bị bật "giảm chuyển động".
  */
-export function startTetEffect(canvas: HTMLCanvasElement, kind: TetEffectKind): () => void {
+export function startTetEffect(
+  canvas: HTMLCanvasElement,
+  kind: TetEffectKind,
+  light: boolean,
+): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
 
-  const effect = kind === "petals" ? createPeachPetals() : createFireworks();
+  const effect = kind === "petals" ? createPeachPetals(light) : createFireworks(light);
   let frame = 0;
   let last = 0;
   let onScreen = true;
