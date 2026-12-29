@@ -146,7 +146,7 @@ export function TetHero({ fireworks }: { fireworks: boolean }) {
       </div>
       <button
         type="button"
-        className={cn("tet-hero-pause", "motion-reduce:hidden")}
+        className="tet-hero-pause"
         aria-label={paused ? "Bật chuyển động" : "Tạm dừng chuyển động"}
         onClick={() => setPaused((v) => !v)}
       >

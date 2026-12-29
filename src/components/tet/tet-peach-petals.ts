@@ -40,8 +40,9 @@ function petalSprite([light, dark]: string[]): HTMLCanvasElement {
   return sprite;
 }
 
-/** Cánh hoa đào rơi lác đác toàn trang: 10 cánh trên điện thoại, tối đa 24 cánh trên máy tính. */
-export function createPeachPetals(): CanvasEffect {
+/** Cánh hoa đào rơi lác đác toàn trang: 10 cánh trên điện thoại, tối đa 24 cánh trên máy tính; bản nhẹ còn 2/3, cánh to hơn và rơi chậm. */
+export function createPeachPetals(light: boolean): CanvasEffect {
+  const pace = light ? 0.6 : 1;
   const sprites = COLORS.map(petalSprite);
   let width = 0;
   let height = 0;
@@ -49,8 +50,9 @@ export function createPeachPetals(): CanvasEffect {
 
   const spawn = (): Petal => ({
     x: between(-0.05, 1) * width,
-    y: between(-0.7, 0) * height,
-    size: between(9, 17),
+    // Rơi chậm nên thả gần mép trên hơn để khách sớm thấy cánh hoa.
+    y: between(light ? -0.35 : -0.7, 0) * height,
+    size: light ? between(13, 20) : between(9, 17),
     speed: between(32, 62),
     sway: between(14, 34),
     phase: between(0, Math.PI * 2),
@@ -62,10 +64,12 @@ export function createPeachPetals(): CanvasEffect {
     resize(w, h) {
       width = w;
       height = h;
-      const count = Math.round(Math.min(24, Math.max(10, w / 60)));
+      const full = Math.min(24, Math.max(10, w / 60));
+      const count = Math.round(light ? (full * 2) / 3 : full);
       petals = Array.from({ length: count }, (_, i) => petals[i] ?? spawn());
     },
-    draw(ctx, seconds) {
+    draw(ctx, elapsed) {
+      const seconds = elapsed * pace;
       petals.forEach((petal, i) => {
         petal.phase += seconds;
         petal.y += petal.speed * seconds;

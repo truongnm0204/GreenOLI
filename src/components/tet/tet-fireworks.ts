@@ -9,7 +9,6 @@ const SPOTS = [
   [0.45, 0.34],
   [0.3, 0.13],
 ];
-const MAX_BURSTS = 2;
 const RISE_SECONDS = 0.9;
 const BURST_SECONDS = 1.9;
 
@@ -21,8 +20,9 @@ interface Burst {
   sparks: { vx: number; vy: number }[];
 }
 
-/** Pháo hoa nhỏ, thưa ở các góc banner: tối đa 2 chùm cùng lúc. */
-export function createFireworks(): CanvasEffect {
+/** Pháo hoa nhỏ, thưa ở các góc banner: tối đa 2 chùm cùng lúc; bản nhẹ bắn từng chùm một, cách 3-5 giây. */
+export function createFireworks(light: boolean): CanvasEffect {
+  const maxBursts = light ? 1 : 2;
   let width = 0;
   let height = 0;
   let bursts: Burst[] = [];
@@ -80,9 +80,9 @@ export function createFireworks(): CanvasEffect {
     },
     draw(ctx, seconds) {
       wait -= seconds;
-      if (wait <= 0 && bursts.length < MAX_BURSTS) {
+      if (wait <= 0 && bursts.length < maxBursts) {
         launch();
-        wait = 1.7 + Math.random() * 1.6;
+        wait = light ? 3 + Math.random() * 2 : 1.7 + Math.random() * 1.6;
       }
       ctx.lineCap = "round";
       ctx.lineWidth = width < 760 ? 1.6 : 2.6;

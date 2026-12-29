@@ -7,7 +7,7 @@ const START_DELAY_MS = 2500;
 
 /**
  * Lớp hiệu ứng trang trí Tết. Mã vẽ chỉ tải sau khi trang đã tải xong và rảnh
- * (không ảnh hưởng LCP); không chạy khi thiết bị bật "giảm chuyển động".
+ * (không ảnh hưởng LCP); chạy bản nhẹ khi thiết bị bật "giảm chuyển động".
  */
 export function TetEffectCanvas({ kind }: { kind: TetEffectKind }) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
@@ -29,7 +29,9 @@ export function TetEffectCanvas({ kind }: { kind: TetEffectKind }) {
       const current = run;
       try {
         const { startTetEffect } = await import("./tet-effect-engine");
-        if (current === run && canvasRef.current) stop = startTetEffect(canvasRef.current, kind);
+        if (current === run && canvasRef.current) {
+          stop = startTetEffect(canvasRef.current, kind, reduced.matches);
+        }
       } catch {
         // Mất mạng khi tải mã trang trí: bỏ qua, trang vẫn dùng bình thường.
       }
@@ -39,7 +41,6 @@ export function TetEffectCanvas({ kind }: { kind: TetEffectKind }) {
     }
     const sync = () => {
       halt();
-      if (reduced.matches) return;
       if (document.readyState === "complete") schedule();
       else window.addEventListener("load", schedule, { once: true });
     };

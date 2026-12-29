@@ -48,7 +48,7 @@ export const SiteSettings: GlobalConfig = {
       label: "Hiệu ứng của giao diện Tết",
       admin: {
         description:
-          "Chỉ hiện khi đang dùng giao diện Tết. Tự tắt trên thiết bị đã bật chế độ giảm chuyển động.",
+          "Chỉ hiện khi đang dùng giao diện Tết. Thiết bị bật chế độ giảm chuyển động sẽ thấy bản nhẹ: ít cánh hoa, chậm và thưa hơn.",
       },
       fields: [
         {

@@ -64,7 +64,7 @@ export function TetGoatScene({ active }: { active: boolean }) {
 
   return (
     <>
-      <div className="tet-hero-land">
+      <div className="tet-hero-land tet-ambient">
         <Image
           src="/theme/tet/spring-valley-backdrop.webp"
           alt=""
@@ -106,7 +106,7 @@ export function TetGoatScene({ active }: { active: boolean }) {
         </div>
       </div>
       {decorated ? (
-        <div className="tet-hero-petals" aria-hidden>
+        <div className="tet-hero-petals tet-ambient" aria-hidden>
           {PETALS.map((x, i) => (
             <i
               key={x}
