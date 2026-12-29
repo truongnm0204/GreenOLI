@@ -2,6 +2,7 @@ import type { Where } from "payload";
 import type { Product, PackagingOption } from "@/types/product";
 import { cachedQuery } from "@/lib/data-cache";
 import { getPayloadClient } from "@/lib/payload-client";
+import { toPublicDocument, withPublicDocuments } from "@/lib/public-document";
 import { foldSearchText } from "@/lib/search-text";
 import { mediaUrl, mediaItems, valueList, relSlug } from "@/lib/map-helpers";
 import {
@@ -15,7 +16,7 @@ import {
  * Data layer products: query Payload Local API, map về type `Product`.
  * - packagingOptions: relationship unit → unitId/unitName/unitSymbol
  * - description: Lexical JSON (bài giới thiệu)
- * - Không còn attachments/documents download
+ * - attachments: chỉ thông tin công khai, không có URL file gốc
  */
 
 type PackagingUnitDoc = {
@@ -119,15 +120,7 @@ const toProduct = (doc: ProductDoc): Product => ({
     id: a.id,
     type: a.type,
     label: a.label,
-    fileUrl: mediaUrl(a.file),
-    mimeType:
-      typeof a.file === "object" && a.file !== null
-        ? (a.file as { mimeType?: string }).mimeType
-        : undefined,
-    fileSize:
-      typeof a.file === "object" && a.file !== null
-        ? (a.file as { filesize?: number }).filesize
-        : undefined,
+    document: toPublicDocument(a.file),
   })),
 });
 
@@ -196,7 +189,7 @@ export const getProductBySlug = cachedQuery("getProductBySlug", ["products"], as
     const { hydrateDescriptionUploads } = await import(
       "@/lib/hydrate-description-uploads"
     );
-    product.description = await hydrateDescriptionUploads(product.description);
+    product.description = withPublicDocuments(await hydrateDescriptionUploads(product.description));
   }
   return product;
 });

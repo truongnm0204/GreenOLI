@@ -299,7 +299,7 @@ docker compose -f docker-compose.vps.yml restart caddy # nạp lại Caddyfile
 - Copy file media đè lên ảnh **trùng tên**: xóa ảnh đã tối ưu rồi tạo lại web:
   `docker compose -f docker-compose.vps.yml exec web sh -c "rm -rf /app/.next/cache/images/*"`.
 - Trang đã cache (gồm kết quả tìm kiếm, phân trang) nằm trong RAM, tối đa 150MB, trang ít dùng tự bị loại; không ghi đĩa. `restart web` là xóa hết.
-- Caddy đọc thẳng JS/CSS/font, file `public/` (volume `greenoli_static`, web tự chép vào mỗi lần khởi động) và ảnh/tài liệu upload (volume media/documents, chỉ đọc), không qua Node. File `public/` và upload được trình duyệt giữ 1 ngày.
+- Caddy đọc thẳng JS/CSS/font, file `public/` (volume `greenoli_static`, web tự chép vào mỗi lần khởi động) và ảnh upload (volume media, chỉ đọc), không qua Node. Tài liệu upload (volume documents) không phục vụ ở Caddy: file gốc phải qua Payload để kiểm tra đăng nhập admin, khách chỉ xem PDF dạng ảnh từng trang (`/api/document-pages`). File `public/` và upload được trình duyệt giữ 1 ngày.
 - Tìm kiếm sản phẩm không phân biệt dấu và hoa/thường, tìm trên cột `products.search_text` (có index trigram). Cột tự cập nhật khi lưu trong CMS hoặc nhập Excel; sửa tên sản phẩm bằng SQL thì phải sửa cả cột này.
 - Nếu sau này bật proxy Cloudflare (mây cam) trước Caddy, phải khai báo `trusted_proxies` trong Caddyfile; nếu không, giới hạn 5 lần gửi form/phút sẽ tính chung cho nhiều khách.
 - Giới hạn RAM (VPS 8GB): web 3GB, Postgres 1GB, Caddy 256MB. Xem thực tế: `docker stats`.

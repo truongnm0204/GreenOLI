@@ -46,15 +46,16 @@ http://{$SITE_ADDRESS:greenoli.id.vn}, https://{$SITE_ADDRESS:greenoli.id.vn} {
 		}
 	}
 
-	# Ảnh/tài liệu upload trong CMS. Không immutable vì admin có thể thay file trùng tên.
+	# Ảnh/video upload trong CMS. Không immutable vì admin có thể thay file trùng tên.
+	# Tài liệu (documents) KHÔNG phục vụ ở đây: file gốc phải qua Payload kiểm tra đăng nhập admin.
 	@uploads {
 		method GET HEAD
-		path_regexp upload ^/(?:api/(media|documents)/file|(media|documents))/([^/]+)$
+		path_regexp upload ^/(?:api/media/file|media)/([^/]+)$
 	}
 	handle @uploads {
 		@exists file {
 			root /srv/uploads
-			try_files /{re.upload.1}{re.upload.2}/{re.upload.3}
+			try_files /media/{re.upload.1}
 		}
 		handle @exists {
 			header Cache-Control "public, max-age=86400, stale-while-revalidate=604800"

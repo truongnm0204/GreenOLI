@@ -58,7 +58,7 @@ export default async function ProductPage({
   const related = relatedResult.products;
 
   const hasDescription = Boolean(product.description);
-  const hasDocs = (product.attachments ?? []).some((a) => a.fileUrl);
+  const hasDocs = (product.attachments ?? []).some((a) => a.document);
   const hasCompare = (product.packagingOptions ?? []).length >= 2;
 
   const sectionNav = [

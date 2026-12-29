@@ -1,3 +1,4 @@
+import type { PublicDocument } from "@/lib/public-document";
 import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
 
 /**
@@ -73,7 +74,6 @@ export type ProductAttachment = {
   id: string;
   type: "msds" | "catalogue" | "manual" | "technical" | "other";
   label: string;
-  fileUrl: string;
-  mimeType?: string;
-  fileSize?: number;
+  /** Không có URL file gốc: khách chỉ xem qua /api/document-pages. */
+  document: PublicDocument | null;
 };

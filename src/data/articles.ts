@@ -2,6 +2,7 @@ import type { Article, ArticleBody } from "@/types/article";
 import { cachedQuery } from "@/lib/data-cache";
 import { getPayloadClient } from "@/lib/payload-client";
 import { mediaUrl, valueList } from "@/lib/map-helpers";
+import { withPublicDocuments } from "@/lib/public-document";
 
 /**
  * Data layer articles: query Payload Local API, map về type `Article`.
@@ -26,7 +27,7 @@ const toArticle = (doc: ArticleDoc): Article => ({
   slug: doc.slug,
   title: doc.title,
   excerpt: doc.excerpt,
-  body: doc.body ?? {},
+  body: withPublicDocuments(doc.body ?? {}),
   coverImage: mediaUrl(doc.coverImage),
   publishedAt: doc.publishedAt,
   author: doc.author,

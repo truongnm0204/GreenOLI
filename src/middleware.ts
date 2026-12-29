@@ -7,6 +7,15 @@ const SHOP_LISTING = /^\/cua-hang(?:\/hang)?(?:\/[^/]+)?$/;
 /** Đường dẫn nội bộ của rewrite bên dưới, không có link nào trỏ tới. */
 const INTERNAL_LISTING = /^\/cua-hang\/(?:.+\/)?tat-ca(?:\/|$)/;
 
+/** Next so khớp file trong public/ sau khi giải mã %xx, nên phải giải mã trước khi kiểm tra. */
+function isDocumentFile(pathname: string) {
+  try {
+    return /^\/+documents(?:\/|$)/i.test(decodeURIComponent(pathname));
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Trang danh sách -> bản ISR `/tat-ca` (nhẹ CPU hơn nhiều vì không render lại mỗi request).
  * Có ?q=, ?page=... thì bộ lọc được gói vào đường dẫn: `/tat-ca/<bộ lọc>`.
@@ -30,13 +39,15 @@ function nextOrStaticListing(request: NextRequest) {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // File gốc của tài liệu nằm trong public/ nhưng khách chỉ được xem qua /api/document-pages.
+  if (isDocumentFile(pathname)) return new NextResponse(null, { status: 404 });
+
   // Never attach CSP to admin / API / Next internals / uploaded assets.
   if (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/api") ||
     pathname.startsWith("/_next") ||
-    pathname.startsWith("/media") ||
-    pathname.startsWith("/documents")
+    pathname.startsWith("/media")
   ) {
     const passthrough = NextResponse.next();
     // Still set mild headers on API responses where useful.
@@ -93,6 +104,8 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    // Dòng dưới bỏ qua .txt, .png...; tài liệu đuôi gì cũng phải chặn.
+    "/documents/:path*",
     "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|woff2?)$).*)",
   ],
 };

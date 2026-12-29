@@ -6,6 +6,8 @@ import { ProductGallery } from "@/components/shop/product-gallery";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Card } from "@/components/ui/card";
+import { DocumentViewButton } from "@/components/documents/document-view-button";
+import { isViewableDocument } from "@/lib/public-document";
 import { MotionWrapper } from "@/components/ui/motion-wrapper";
 import { cn } from "@/lib/cn";
 import type { GalleryItem, Product } from "@/types/product";
@@ -79,8 +81,13 @@ export function ProductVariantPanel({ product, categoryName }: Props) {
     });
   }, [product.packagingOptions]);
 
-  const msds = product.attachments?.find((a) => a.type === "msds");
-  const catalogue = product.attachments?.find((a) => a.type === "catalogue");
+  // MSDS và catalogue đầu tiên xem được ngay ở đầu trang; đầy đủ ở mục Tài liệu.
+  const quickDocs = (["msds", "catalogue"] as const).flatMap((type) => {
+    const found = product.attachments.find((a) => a.type === type);
+    return found?.document && isViewableDocument(found.document)
+      ? [{ id: found.id, label: found.label, documentId: found.document.id }]
+      : [];
+  });
 
   return (
     <div className="container-page relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
@@ -235,32 +242,21 @@ export function ProductVariantPanel({ product, categoryName }: Props) {
           <ProductSlaLine compact />
         </MotionWrapper>
 
-        {(msds || catalogue) && (
+        {quickDocs.length > 0 ? (
           <MotionWrapper delay={0.28} direction="up" className="flex flex-wrap gap-3">
-            {msds?.fileUrl ? (
-              <a
-                href={msds.fileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+            {quickDocs.map((doc) => (
+              <DocumentViewButton
+                key={doc.id}
+                documentId={doc.documentId}
+                title={doc.label}
                 className="inline-flex items-center gap-2 rounded-full border border-border-soft bg-white px-3 py-1.5 text-sm font-medium text-text-primary hover:border-primary/40 hover:text-primary-dark"
               >
                 <FileText className="size-4" aria-hidden />
-                {msds.label || "MSDS"}
-              </a>
-            ) : null}
-            {catalogue?.fileUrl ? (
-              <a
-                href={catalogue.fileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-border-soft bg-white px-3 py-1.5 text-sm font-medium text-text-primary hover:border-primary/40 hover:text-primary-dark"
-              >
-                <FileText className="size-4" aria-hidden />
-                {catalogue.label || "Catalogue"}
-              </a>
-            ) : null}
+                {doc.label}
+              </DocumentViewButton>
+            ))}
           </MotionWrapper>
-        )}
+        ) : null}
 
         <MotionWrapper
           delay={0.3}

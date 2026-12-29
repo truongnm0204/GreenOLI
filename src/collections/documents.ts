@@ -15,7 +15,8 @@ export const Documents: CollectionConfig = {
     plural: "Tài liệu",
   },
   access: {
-    read: () => true,
+    // Khách xem PDF qua ảnh từng trang (/api/document-pages); file gốc chỉ admin tải được.
+    read: ({ req }) => Boolean(req.user),
     // Admin đăng nhập mới được thêm/sửa/xóa tài liệu (MSDS, catalogue...).
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
@@ -25,7 +26,7 @@ export const Documents: CollectionConfig = {
     group: "Nội dung",
     useAsTitle: "filename",
     description:
-      "Tải PDF/Word/Excel lên máy chủ (lưu local). Dùng cho tài liệu đính kèm sản phẩm.",
+      "Tải PDF/Word/Excel lên máy chủ (lưu local). Dùng cho tài liệu đính kèm sản phẩm. Khách chỉ xem được file PDF trên web, không tải được file gốc.",
     defaultColumns: ["filename", "mimeType", "filesize", "updatedAt"],
   },
   upload: {
