@@ -7,7 +7,6 @@ import { FaqSection } from "@/components/home/faq-section";
 import { FeaturedProductsSection } from "@/components/home/featured-products-section";
 import { HomeBanner } from "@/components/home/home-banner";
 import { IntroSection } from "@/components/home/intro-section";
-import { SectorSolutions } from "@/components/home/sector-solutions";
 import { SupplierLogos } from "@/components/home/supplier-logos";
 import { TetHero } from "@/components/tet/tet-hero";
 import { getActiveTheme } from "@/lib/site-theme";
@@ -35,7 +34,6 @@ export default async function HomePage() {
       <BenefitsStrip />
       <CategoryShowcase />
       <FeaturedProductsSection />
-      <SectorSolutions />
       <SupplierLogos />
       <IntroSection showLink />
       <FaqSection />
