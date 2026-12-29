@@ -198,8 +198,16 @@
   margin-inline: auto;
   pointer-events: none;
 }
-.tet-hero-copy {
+.tet-hero-copies {
+  display: grid;
+  align-items: center;
   width: 46%;
+}
+.tet-hero-copy {
+  grid-area: 1 / 1;
+}
+.tet-hero-copy[data-active="false"] {
+  visibility: hidden;
 }
 /* Không áp dụng cho lần vẽ đầu để chữ hiện ngay (LCP). */
 .tet-hero-copy-in {
@@ -236,12 +244,12 @@
 .tet-hero-ornament::after {
   transform: scaleX(-1);
 }
-.tet-hero-copy h1 {
+.tet-hero-heading {
   color: #fff6dd;
   font: 400 clamp(2.05rem, 3.67vw, 3.95rem) / 1.22 "Tet Display", Georgia, serif;
   letter-spacing: -0.035em;
 }
-.tet-hero-copy h1 strong {
+.tet-hero-heading strong {
   display: block;
   margin-top: 0.04em;
   padding-bottom: 0.07em;
@@ -253,8 +261,14 @@
   letter-spacing: -0.04em;
   line-height: 1.21;
 }
-.tet-hero-copy h1 strong[data-long="true"] {
+.tet-hero-heading strong[data-size="medium"] {
   font-size: 1.14em;
+}
+.tet-hero-heading:has(strong[data-size="small"]) {
+  font-size: clamp(1.6rem, 2.9vw, 3.2rem);
+}
+.tet-hero-heading strong[data-size="small"] {
+  font-size: 0.98em;
 }
 .tet-hero-copy p {
   max-width: 24em;
@@ -333,7 +347,7 @@
 }
 
 @media (min-width: 761px) and (max-width: 1120px) {
-  .tet-hero-copy {
+  .tet-hero-copies {
     width: 52%;
   }
   .tet-hero-drum {
@@ -359,7 +373,7 @@
     padding: 26px 14px 5px;
     text-align: center;
   }
-  .tet-hero-copy {
+  .tet-hero-copies {
     width: 100%;
   }
   .tet-hero-stage {
@@ -396,7 +410,7 @@
     margin: 0 auto 10px;
     font-size: 24px;
   }
-  .tet-hero-copy h1 {
+  .tet-hero-heading {
     font-size: clamp(1.64rem, 7.35vw, 2.37rem);
   }
   .tet-hero-copy p {

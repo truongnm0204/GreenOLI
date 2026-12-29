@@ -14,6 +14,7 @@ export const CONTENT_TAGS = [
   "services",
   "partners",
   "gallery",
+  "banners",
 ] as const;
 
 export type ContentTag = (typeof CONTENT_TAGS)[number];

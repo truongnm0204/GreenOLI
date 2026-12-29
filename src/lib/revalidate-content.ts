@@ -17,6 +17,7 @@ const TAGS_BY_COLLECTION: Record<string, readonly ContentTag[]> = {
   services: ["services"],
   partners: ["partners"],
   gallery: ["gallery"],
+  banners: ["banners"],
   // File có thể nằm ở bất kỳ nội dung nào.
   media: CONTENT_TAGS,
   documents: CONTENT_TAGS,

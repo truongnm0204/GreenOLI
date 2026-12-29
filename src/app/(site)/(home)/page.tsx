@@ -9,6 +9,7 @@ import { HomeBanner } from "@/components/home/home-banner";
 import { IntroSection } from "@/components/home/intro-section";
 import { SupplierLogos } from "@/components/home/supplier-logos";
 import { TetHero } from "@/components/tet/tet-hero";
+import { getBannerSlides } from "@/data/banners";
 import { getSiteAppearance } from "@/lib/site-theme";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/json-ld";
@@ -27,10 +28,15 @@ export const revalidate = 300;
 
 export default async function HomePage() {
   const { theme, fireworks } = await getSiteAppearance();
+  const slides = await getBannerSlides(theme);
 
   return (
     <>
-      {theme === "tet" ? <TetHero fireworks={fireworks} /> : <HomeBanner />}
+      {theme === "tet" ? (
+        <TetHero slides={slides} fireworks={fireworks} />
+      ) : (
+        <HomeBanner slides={slides} />
+      )}
       <BenefitsStrip />
       <CategoryShowcase />
       <FeaturedProductsSection />

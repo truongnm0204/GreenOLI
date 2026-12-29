@@ -77,6 +77,7 @@ export interface Config {
     services: Service;
     partners: Partner;
     gallery: Gallery;
+    banners: Banner;
     leads: Lead;
     brands: Brand;
     'payload-kv': PayloadKv;
@@ -96,6 +97,7 @@ export interface Config {
     services: ServicesSelect<false> | ServicesSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     gallery: GallerySelect<false> | GallerySelect<true>;
+    banners: BannersSelect<false> | BannersSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -206,7 +208,7 @@ export interface Media {
   };
 }
 /**
- * Tải PDF/Word/Excel lên máy chủ (lưu local). Dùng cho tài liệu đính kèm sản phẩm.
+ * Tải PDF/Word/Excel lên máy chủ (lưu local). Dùng cho tài liệu đính kèm sản phẩm. Khách chỉ xem được file PDF trên web, không tải được file gốc.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "documents".
@@ -371,7 +373,7 @@ export interface Product {
     [k: string]: unknown;
   } | null;
   /**
-   * Upload file PDF/Word cho mỗi tài liệu. Hiển thị thành danh sách tải xuống trên trang sản phẩm.
+   * Nên upload file PDF: khách xem trực tiếp trên trang sản phẩm, không tải được. File Word/Excel chỉ hiện tên và nút liên hệ.
    */
   attachments?:
     | {
@@ -506,6 +508,50 @@ export interface Gallery {
   createdAt: string;
 }
 /**
+ * Slide đầu trang chủ. Kéo biểu tượng ở đầu dòng để đổi thứ tự. Nếu không có banner nào đang hiện, trang chủ dùng banner có sẵn.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners".
+ */
+export interface Banner {
+  id: number;
+  _order?: string | null;
+  isActive?: boolean | null;
+  /**
+   * Giao diện đang dùng chọn ở Hệ thống > Giao diện website.
+   */
+  theme: 'all' | 'default' | 'tet';
+  /**
+   * Để trống: hiện ngay.
+   */
+  startDate?: string | null;
+  /**
+   * Để trống: không hết hạn. Giờ bắt đầu/kết thúc có thể trễ vài phút.
+   */
+  endDate?: string | null;
+  /**
+   * Cảnh dê vàng chỉ có ở giao diện Tết.
+   */
+  background?: ('image' | 'goat') | null;
+  /**
+   * Ảnh ngang, nên từ 1920 × 800 px. Giao diện Tết đặt ảnh ở nửa phải, chữ bên trái.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Nên khoảng 1000 × 1000 px. Để trống: dùng ảnh máy tính.
+   */
+  mobileImage?: (number | null) | Media;
+  eyebrow?: string | null;
+  title: string;
+  description?: string | null;
+  buttonLabel?: string | null;
+  buttonLink?: string | null;
+  secondButtonLabel?: string | null;
+  secondButtonLink?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Form liên hệ từ website. Chỉ admin xem/sửa/xóa.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -585,6 +631,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'gallery';
         value: number | Gallery;
+      } | null)
+    | ({
+        relationTo: 'banners';
+        value: number | Banner;
       } | null)
     | ({
         relationTo: 'leads';
@@ -851,6 +901,29 @@ export interface PartnersSelect<T extends boolean = true> {
 export interface GallerySelect<T extends boolean = true> {
   image?: T;
   caption?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners_select".
+ */
+export interface BannersSelect<T extends boolean = true> {
+  _order?: T;
+  isActive?: T;
+  theme?: T;
+  startDate?: T;
+  endDate?: T;
+  background?: T;
+  image?: T;
+  mobileImage?: T;
+  eyebrow?: T;
+  title?: T;
+  description?: T;
+  buttonLabel?: T;
+  buttonLink?: T;
+  secondButtonLabel?: T;
+  secondButtonLink?: T;
   updatedAt?: T;
   createdAt?: T;
 }
