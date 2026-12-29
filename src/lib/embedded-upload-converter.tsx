@@ -1,5 +1,8 @@
 import type { JSXConverter, SerializedLexicalNodeWithParent } from "@payloadcms/richtext-lexical/react";
+import Link from "next/link";
+import { EmbeddedDocument } from "@/components/documents/embedded-document";
 import { mediaUrl } from "@/lib/map-helpers";
+import { isViewableDocument, toPublicDocument } from "@/lib/public-document";
 
 type UploadValue = {
   id?: string | number;
@@ -17,7 +20,7 @@ type UploadValue = {
 /**
  * Converter "upload" cho RichText storefront:
  * - Video file → <video>
- * - Documents → iframe preview
+ * - Documents → trình xem PDF chỉ đọc
  * - Ảnh media → <figure><img> (BẮT BUỘC tự render — không return undefined
  *   vì override `upload` đã thay default converter của Payload)
  */
@@ -34,6 +37,22 @@ export const embeddedUploadConverter: JSXConverter<SerializedLexicalNodeWithPare
   // Chưa populate (chỉ còn id) → không render (tránh chèn số id)
   if (!value || typeof value !== "object") {
     return null;
+  }
+
+  // Tài liệu: chỉ xem dạng ảnh từng trang, không đưa URL file gốc ra trang.
+  if (uploadNode.relationTo === "documents") {
+    const doc = toPublicDocument(value);
+    if (!doc) return null;
+    const title = doc.filename ?? "Tài liệu";
+    if (isViewableDocument(doc)) return <EmbeddedDocument documentId={doc.id} title={title} />;
+    return (
+      <div className="not-prose my-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-border-soft bg-surface-container px-4 py-3 text-sm">
+        <span className="min-w-0 truncate font-semibold text-text-primary">{title}</span>
+        <Link href="/lien-he" className="font-medium text-primary-dark underline underline-offset-2">
+          Liên hệ để nhận tài liệu
+        </Link>
+      </div>
+    );
   }
 
   const mime = (value.mimeType ?? "").toLowerCase();
@@ -67,33 +86,6 @@ export const embeddedUploadConverter: JSXConverter<SerializedLexicalNodeWithPare
           </figcaption>
         ) : null}
       </figure>
-    );
-  }
-
-  // Tài liệu PDF/Word
-  if (uploadNode.relationTo === "documents" || mime.includes("pdf") || mime.includes("word") || mime.includes("officedocument")) {
-    return (
-      <div className="my-6 not-prose">
-        <div className="flex items-center justify-between gap-3 rounded-t-xl border border-border-soft bg-surface-container px-4 py-2.5">
-          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-text-primary">
-            {value.filename ?? "Tài liệu"}
-          </span>
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 text-sm font-medium text-primary-dark underline underline-offset-2"
-          >
-            Mở / tải
-          </a>
-        </div>
-        <iframe
-          src={url}
-          title={value.filename ?? "Tài liệu"}
-          className="h-[70vh] w-full rounded-b-xl border border-t-0 border-border-soft"
-          loading="lazy"
-        />
-      </div>
     );
   }
 

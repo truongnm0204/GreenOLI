@@ -6,7 +6,8 @@ const nextConfig: NextConfig = {
   // Docker runner uses `next start` + prod node_modules so `payload migrate`
   // works at container boot. Do not set output:"standalone" unless the image
   // CMD switches to `node server.js` and still ships a Payload CLI path.
-  serverExternalPackages: ["sharp"],
+  // pdfium tự đọc file .wasm cạnh nó nên không được bundle.
+  serverExternalPackages: ["sharp", "@hyzyla/pdfium"],
   poweredByHeader: false,
   // Trên VPS Caddy đã nén, đặt NEXT_COMPRESS=false để Node không nén lặp lại.
   compress: process.env.NEXT_COMPRESS !== "false",

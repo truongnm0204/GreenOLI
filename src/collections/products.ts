@@ -269,7 +269,7 @@ export const Products: CollectionConfig = {
       label: "Tài liệu đính kèm",
       admin: {
         description:
-          "Upload file PDF/Word cho mỗi tài liệu. Hiển thị thành danh sách tải xuống trên trang sản phẩm.",
+          "Nên upload file PDF: khách xem trực tiếp trên trang sản phẩm, không tải được. File Word/Excel chỉ hiện tên và nút liên hệ.",
       },
       fields: [
         {

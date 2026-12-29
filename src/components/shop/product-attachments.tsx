@@ -1,13 +1,16 @@
+import Link from "next/link";
 import {
   FileText,
-  Download,
+  Eye,
   BookOpen,
   Shield,
   Wrench,
   File,
 } from "lucide-react";
 import type { ProductAttachment } from "@/types/product";
+import { DocumentViewButton } from "@/components/documents/document-view-button";
 import { Card } from "@/components/ui/card";
+import { isViewableDocument } from "@/lib/public-document";
 
 const TYPE_META: Record<
   ProductAttachment["type"],
@@ -33,10 +36,12 @@ type Props = {
 };
 
 /**
- * Danh sách tài liệu đính kèm (MSDS, catalogue…) trên trang SP.
+ * Danh sách tài liệu đính kèm (MSDS, catalogue…) trên trang SP: khách chỉ xem, không tải.
  */
 export function ProductAttachments({ attachments, productName }: Props) {
-  const list = (attachments ?? []).filter((a) => a.fileUrl);
+  const list = (attachments ?? []).flatMap(({ document, ...rest }) =>
+    document ? [{ ...rest, document }] : [],
+  );
   if (!list.length) return null;
 
   return (
@@ -54,7 +59,7 @@ export function ProductAttachments({ attachments, productName }: Props) {
         {list.map((doc) => {
           const meta = TYPE_META[doc.type] ?? TYPE_META.other;
           const Icon = meta.icon;
-          const size = formatSize(doc.fileSize);
+          const size = formatSize(doc.document.fileSize);
           return (
             <li key={doc.id}>
               <Card className="flex h-full items-start gap-3 p-4 transition-shadow hover:shadow-ambient">
@@ -72,22 +77,26 @@ export function ProductAttachments({ attachments, productName }: Props) {
                     {size ? (
                       <span className="text-text-muted">{size}</span>
                     ) : null}
-                    {doc.mimeType ? (
-                      <span className="text-text-muted">
-                        {doc.mimeType.includes("pdf")
-                          ? "PDF"
-                          : doc.mimeType.split("/").pop()?.toUpperCase()}
-                      </span>
-                    ) : null}
-                    <a
-                      href={doc.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-semibold text-primary-dark underline-offset-2 hover:underline"
-                    >
-                      <Download className="size-3.5" aria-hidden />
-                      Tải / mở
-                    </a>
+                    {isViewableDocument(doc.document) ? (
+                      <>
+                        <span className="text-text-muted">PDF</span>
+                        <DocumentViewButton
+                          documentId={doc.document.id}
+                          title={doc.label}
+                          className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary-dark underline-offset-2 hover:underline"
+                        >
+                          <Eye className="size-4" aria-hidden />
+                          Xem tài liệu
+                        </DocumentViewButton>
+                      </>
+                    ) : (
+                      <Link
+                        href="/lien-he"
+                        className="inline-flex min-h-11 items-center font-semibold text-primary-dark underline-offset-2 hover:underline"
+                      >
+                        Liên hệ để nhận tài liệu
+                      </Link>
+                    )}
                   </div>
                 </div>
               </Card>
