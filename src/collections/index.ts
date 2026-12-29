@@ -8,6 +8,7 @@ import { Articles } from "./articles";
 import { Services } from "./services";
 import { Partners } from "./partners";
 import { Gallery } from "./gallery";
+import { Banners } from "./banners";
 import { Leads } from "./leads";
 import { Brands } from "./brands";
 import { withContentRevalidation } from "@/lib/revalidate-content";
@@ -28,6 +29,7 @@ export const collections = [
   Services,
   Partners,
   Gallery,
+  Banners,
   Leads,
   Brands,
 ].map(withContentRevalidation);

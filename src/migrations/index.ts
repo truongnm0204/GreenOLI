@@ -11,6 +11,7 @@ import * as migration_20261229_add_site_settings_global from './20261229_add_sit
 import * as migration_20261229_add_mail_settings_global from './20261229_add_mail_settings_global';
 import * as migration_20261229_add_products_search_text from './20261229_add_products_search_text';
 import * as migration_20261229_add_tet_effect_toggles from './20261229_add_tet_effect_toggles';
+import * as migration_20261229_add_banners_collection from './20261229_add_banners_collection';
 
 export const migrations = [
   {
@@ -77,5 +78,10 @@ export const migrations = [
     up: migration_20261229_add_tet_effect_toggles.up,
     down: migration_20261229_add_tet_effect_toggles.down,
     name: '20261229_add_tet_effect_toggles',
+  },
+  {
+    up: migration_20261229_add_banners_collection.up,
+    down: migration_20261229_add_banners_collection.down,
+    name: '20261229_add_banners_collection',
   },
 ];
