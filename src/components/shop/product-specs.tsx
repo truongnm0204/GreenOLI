@@ -7,9 +7,11 @@ import {
   AlertTriangle,
   Award,
   ChevronDown,
+  ListChecks,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
+import { HERO_SPEC_LIMIT } from "@/lib/product-spec-limit";
 import type { Product } from "@/types/product";
 
 type Props = {
@@ -69,6 +71,28 @@ export function ProductSpecs({ product }: Props) {
 
   return (
     <div className="space-y-6">
+      {product.specs.length > HERO_SPEC_LIMIT && (
+        <Card className="space-y-4">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary-dark">
+              <ListChecks className="size-5" aria-hidden />
+            </span>
+            <h3 className="text-lg font-semibold text-text-primary">Bảng thông số</h3>
+          </div>
+          <dl className="text-sm md:text-base">
+            {product.specs.map((spec, index) => (
+              <div
+                key={`${spec.label}-${index}`}
+                className="grid grid-cols-3 gap-3 border-b border-border-soft/60 py-3 first:pt-0 last:border-0 last:pb-0"
+              >
+                <dt className="text-text-muted">{spec.label}</dt>
+                <dd className="col-span-2 font-semibold text-text-primary">{spec.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      )}
+
       {/* Mobile accordion */}
       <div className={cn("space-y-3 md:hidden", sections.length === 0 && "hidden")}>
         {sections.map(({ id, icon: Icon, title, body, tone }) => {

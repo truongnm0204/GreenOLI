@@ -10,6 +10,7 @@ import { DocumentViewButton } from "@/components/documents/document-view-button"
 import { isViewableDocument } from "@/lib/public-document";
 import { MotionWrapper } from "@/components/ui/motion-wrapper";
 import { cn } from "@/lib/cn";
+import { HERO_SPEC_LIMIT } from "@/lib/product-spec-limit";
 import type { GalleryItem, Product } from "@/types/product";
 import { primaryTelHref } from "@/data/site-config";
 import { trackEvent, trackPhoneClick } from "@/lib/analytics";
@@ -21,8 +22,6 @@ type Props = {
   categoryName?: string;
   categorySlug?: string;
 };
-
-const KEY_SPEC_LIMIT = 5;
 
 function shortUsp(text: string, max = 180): string {
   const t = (text || "").replace(/\s+/g, " ").trim();
@@ -45,11 +44,10 @@ export function ProductVariantPanel({ product, categoryName }: Props) {
   } = useProductPurchase();
 
   const hasVariants = product.packagingOptions.length > 0;
-  const keySpecs = product.specs.slice(0, KEY_SPEC_LIMIT);
-  const hasMoreSpecs = product.specs.length > KEY_SPEC_LIMIT;
-  const hasTechnicalSection = Boolean(
-    product.composition || product.usage || product.warning || product.certifications.length,
-  );
+  const keySpecs = product.specs.slice(0, HERO_SPEC_LIMIT);
+  const hasMoreSpecs = product.specs.length > HERO_SPEC_LIMIT;
+  // Đủ thông số ngay tại đây thì link chỉ hứa phần còn lại của mục Kỹ thuật.
+  const technicalLinkText = `Xem ${hasMoreSpecs ? "đầy đủ thông số" : "thành phần"}${product.usage ? " & hướng dẫn" : ""}`;
   const usp = shortUsp(product.shortDescription || product.longDescription || "");
 
   const activeImageUrl = selectedOption?.variantImage ?? product.heroImage;
@@ -143,12 +141,12 @@ export function ProductVariantPanel({ product, categoryName }: Props) {
                   </dd>
                 </div>
               ))}
-              {hasTechnicalSection && (hasMoreSpecs || product.composition) && (
+              {(hasMoreSpecs || product.composition) && (
                 <a
                   href="#thong-so"
                   className="inline-flex text-sm font-semibold text-primary-dark underline-offset-2 hover:underline"
                 >
-                  {product.usage ? "Xem đầy đủ thông số & hướng dẫn" : "Xem đầy đủ thông số"}
+                  {technicalLinkText}
                 </a>
               )}
             </Card>
