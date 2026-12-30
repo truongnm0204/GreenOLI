@@ -9,6 +9,8 @@ const CATEGORY_ART: Array<[keyword: string, image: string]> = [
   ["moi", "category-termite"],
   ["chuot", "category-rodent"],
   ["gian", "category-cockroach"],
+  ["kien", "category-ant"],
+  ["xua-duoi-ran", "category-snake"],
   ["dung-cu", "category-sprayer"],
   ["thiet-bi", "category-sprayer"],
   ["chuyen-dung", "category-chemical"],
