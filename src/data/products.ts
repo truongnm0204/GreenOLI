@@ -3,6 +3,7 @@ import type { Product, PackagingOption } from "@/types/product";
 import { cachedQuery } from "@/lib/data-cache";
 import { getPayloadClient } from "@/lib/payload-client";
 import { toPublicDocument, withPublicDocuments } from "@/lib/public-document";
+import { hasRichTextContent } from "@/lib/rich-text-content";
 import { foldSearchText } from "@/lib/search-text";
 import { mediaUrl, mediaItems, valueList, relSlug } from "@/lib/map-helpers";
 import {
@@ -46,16 +47,16 @@ type ProductDoc = {
   isFeatured?: boolean | null;
   category: unknown;
   brand?: unknown;
-  shortDescription: string;
-  longDescription: string;
+  shortDescription?: string | null;
+  longDescription?: string | null;
   heroImage: unknown;
   galleryImages?: unknown[];
   specs?: Array<{ label: string; value: string }>;
-  composition: string;
-  usage: string;
-  warning: string;
+  composition?: string | null;
+  usage?: string | null;
+  warning?: string | null;
   packagingOptions?: RawPackagingOption[];
-  packaging?: string;
+  packaging?: string | null;
   certifications?: Array<{ value: string }>;
   tags?: Array<{ value: string }>;
   description?: unknown;
@@ -95,27 +96,32 @@ const mapPackagingOption = (opt: RawPackagingOption): PackagingOption => {
   };
 };
 
+/** Trường chưa có dữ liệu (null, chỉ có khoảng trắng) luôn thành "" để giao diện ẩn đúng. */
+const textOf = (value: string | null | undefined) => value?.trim() ?? "";
+
 const toProduct = (doc: ProductDoc): Product => ({
   slug: doc.slug,
   name: doc.name,
   isFeatured: Boolean(doc.isFeatured),
   category: relSlug(doc.category as { slug?: string }),
   brand: doc.brand ? relSlug(doc.brand as { slug?: string }) : undefined,
-  shortDescription: doc.shortDescription,
-  longDescription: doc.longDescription,
+  shortDescription: textOf(doc.shortDescription),
+  longDescription: textOf(doc.longDescription),
   heroImage: mediaUrl(doc.heroImage),
   galleryImages: mediaItems(doc.galleryImages),
-  specs: (doc.specs ?? []).map((s) => ({ label: s.label, value: s.value })),
-  composition: doc.composition,
-  usage: doc.usage,
-  warning: doc.warning,
+  specs: (doc.specs ?? [])
+    .map((s) => ({ label: textOf(s.label), value: textOf(s.value) }))
+    .filter((s) => s.label && s.value),
+  composition: textOf(doc.composition),
+  usage: textOf(doc.usage),
+  warning: textOf(doc.warning),
   packagingOptions: (doc.packagingOptions ?? []).map(mapPackagingOption),
-  packaging: doc.packaging ?? "",
+  packaging: textOf(doc.packaging),
   certifications: valueList(doc.certifications),
   tags: valueList(doc.tags),
-  description:
-    (doc.description as import("@payloadcms/richtext-lexical/lexical").SerializedEditorState) ??
-    null,
+  description: hasRichTextContent(doc.description)
+    ? (doc.description as import("@payloadcms/richtext-lexical/lexical").SerializedEditorState)
+    : null,
   attachments: (doc.attachments ?? []).map((a) => ({
     id: a.id,
     type: a.type,

@@ -18,6 +18,9 @@ export function ProductVariantCompare() {
 
   const options = product.packagingOptions ?? [];
   if (options.length < 2) return null;
+  // Số lượng để trống trong CMS được map thành 0.
+  const hasQuantity = options.some((opt) => opt.quantity > 0);
+  const hasImage = options.some((opt) => opt.variantImage);
 
   return (
     <div className="space-y-4">
@@ -64,7 +67,8 @@ export function ProductVariantCompare() {
                     {opt.label}
                   </span>
                   <span className="mt-0.5 block text-sm text-text-muted">
-                    {opt.quantity} {opt.unitSymbol}
+                    {opt.quantity > 0 ? `${opt.quantity} ` : ""}
+                    {opt.unitSymbol}
                     {opt.unitName ? ` · ${opt.unitName}` : ""}
                   </span>
                 </span>
@@ -88,15 +92,19 @@ export function ProductVariantCompare() {
               <th className="px-4 py-3 font-semibold text-text-primary">
                 Quy cách
               </th>
-              <th className="px-4 py-3 font-semibold text-text-primary">
-                Số lượng
-              </th>
+              {hasQuantity ? (
+                <th className="px-4 py-3 font-semibold text-text-primary">
+                  Số lượng
+                </th>
+              ) : null}
               <th className="px-4 py-3 font-semibold text-text-primary">
                 Đơn vị
               </th>
-              <th className="px-4 py-3 font-semibold text-text-primary">
-                Ảnh
-              </th>
+              {hasImage ? (
+                <th className="px-4 py-3 font-semibold text-text-primary">
+                  Ảnh
+                </th>
+              ) : null}
               <th className="px-4 py-3 font-semibold text-text-primary">
                 Chọn
               </th>
@@ -116,9 +124,11 @@ export function ProductVariantCompare() {
                   <td className="px-4 py-3 font-semibold text-text-primary">
                     {opt.label}
                   </td>
-                  <td className="px-4 py-3 tabular-nums text-text-muted">
-                    {opt.quantity}
-                  </td>
+                  {hasQuantity ? (
+                    <td className="px-4 py-3 tabular-nums text-text-muted">
+                      {opt.quantity > 0 ? opt.quantity : null}
+                    </td>
+                  ) : null}
                   <td className="px-4 py-3 text-text-muted">
                     {opt.unitSymbol}
                     {opt.unitName ? (
@@ -128,18 +138,18 @@ export function ProductVariantCompare() {
                       </span>
                     ) : null}
                   </td>
-                  <td className="px-4 py-3">
-                    {opt.variantImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={opt.variantImage}
-                        alt={opt.label}
-                        className="size-12 rounded-lg border border-border-soft/50 bg-surface-light object-contain"
-                      />
-                    ) : (
-                      <span className="text-xs text-text-muted">—</span>
-                    )}
-                  </td>
+                  {hasImage ? (
+                    <td className="px-4 py-3">
+                      {opt.variantImage ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={opt.variantImage}
+                          alt={opt.label}
+                          className="size-12 rounded-lg border border-border-soft/50 bg-surface-light object-contain"
+                        />
+                      ) : null}
+                    </td>
+                  ) : null}
                   <td className="px-4 py-3">
                     <button
                       type="button"

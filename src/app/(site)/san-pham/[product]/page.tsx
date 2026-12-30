@@ -39,7 +39,7 @@ export async function generateMetadata({
   if (!p) return {};
   return buildMetadata({
     title: `${p.name} – Chi tiết sản phẩm`,
-    description: p.shortDescription,
+    description: p.shortDescription || undefined,
     path: `/san-pham/${p.slug}`,
     ogImage: p.heroImage,
   });
@@ -61,11 +61,19 @@ export default async function ProductPage({
   const hasDocs = (product.attachments ?? []).some((a) => a.document);
   const hasCompare = (product.packagingOptions ?? []).length >= 2;
 
+  const technicalParts = [
+    product.composition && "thành phần",
+    product.usage && "cách dùng",
+    product.warning && "lưu ý an toàn",
+    product.certifications.length > 0 && "chứng nhận",
+  ].filter((part): part is string => Boolean(part));
+  const technicalSummary = technicalParts.join(", ");
+
   const sectionNav = [
     ...(hasDescription
       ? [{ id: "mo-ta-san-pham", label: "Mô tả" }]
       : []),
-    { id: "thong-so", label: "Kỹ thuật" },
+    ...(technicalSummary ? [{ id: "thong-so", label: "Kỹ thuật" }] : []),
     ...(hasCompare ? [{ id: "quy-cach", label: "Quy cách" }] : []),
     ...(hasDocs ? [{ id: "tai-lieu", label: "Tài liệu" }] : []),
     { id: "bao-gia", label: "Báo giá" },
@@ -122,26 +130,28 @@ export default async function ProductPage({
       ) : null}
 
       {/* Kỹ thuật */}
-      <section
-        id="thong-so"
-        className="relative scroll-mt-28 overflow-hidden bg-surface-light py-12 md:py-16"
-      >
-        <div className="container-page relative z-10 space-y-8">
-          <MotionWrapper delay={0.05} direction="up">
-            <div className="max-w-3xl">
-              <h2 className="text-2xl font-bold text-text-primary md:text-3xl">
-                Thông số kỹ thuật & hướng dẫn
-              </h2>
-              <p className="mt-2 text-sm text-text-muted md:text-base">
-                Thành phần, cách dùng và lưu ý an toàn — tham chiếu nhanh trước khi đặt hàng.
-              </p>
-            </div>
-          </MotionWrapper>
-          <MotionWrapper delay={0.1} direction="up">
-            <ProductSpecs product={product} />
-          </MotionWrapper>
-        </div>
-      </section>
+      {technicalSummary ? (
+        <section
+          id="thong-so"
+          className="relative scroll-mt-28 overflow-hidden bg-surface-light py-12 md:py-16"
+        >
+          <div className="container-page relative z-10 space-y-8">
+            <MotionWrapper delay={0.05} direction="up">
+              <div className="max-w-3xl">
+                <h2 className="text-2xl font-bold text-text-primary md:text-3xl">
+                  {product.usage ? "Thông số kỹ thuật & hướng dẫn" : "Thông số kỹ thuật"}
+                </h2>
+                <p className="mt-2 text-sm text-text-muted md:text-base">
+                  {technicalSummary.charAt(0).toUpperCase() + technicalSummary.slice(1)} — tham chiếu nhanh trước khi đặt hàng.
+                </p>
+              </div>
+            </MotionWrapper>
+            <MotionWrapper delay={0.1} direction="up">
+              <ProductSpecs product={product} />
+            </MotionWrapper>
+          </div>
+        </section>
+      ) : null}
 
       {/* So sánh quy cách */}
       {hasCompare ? (
