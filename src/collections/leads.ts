@@ -1,5 +1,7 @@
 import type { CollectionConfig } from "payload";
 
+import { LEAD_STATUS_OPTIONS } from "@/lib/lead-status";
+
 /**
  * Collection leads: liên hệ từ contact form (phase 04 nối vào).
  * Bảo mật: public KHÔNG đọc được (chỉ admin authenticated). Form gửi qua /api/contact (Local API);
@@ -22,6 +24,9 @@ export const Leads: CollectionConfig = {
     useAsTitle: "fullName",
     defaultColumns: ["fullName", "email", "phone", "subject", "status", "createdAt"],
     description: "Form liên hệ từ website. Chỉ admin xem/sửa/xóa.",
+    components: {
+      beforeListTable: ["/src/components/admin/leads-excel-export#LeadsExcelExport"],
+    },
   },
   fields: [
     { name: "fullName", type: "text", required: true, label: "Họ tên" },
@@ -35,11 +40,7 @@ export const Leads: CollectionConfig = {
       required: true,
       defaultValue: "new",
       label: "Trạng thái",
-      options: [
-        { label: "Mới", value: "new" },
-        { label: "Đã liên hệ", value: "contacted" },
-        { label: "Đã đóng", value: "closed" },
-      ],
+      options: LEAD_STATUS_OPTIONS,
     },
   ],
   timestamps: true,
