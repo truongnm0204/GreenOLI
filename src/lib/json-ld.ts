@@ -95,7 +95,7 @@ export const productSchema = (product: Product) => {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    description: product.shortDescription,
+    description: product.shortDescription || undefined,
     image: images,
     category: product.category,
     brand: { "@type": "Brand", name: SITE_CONFIG.name },

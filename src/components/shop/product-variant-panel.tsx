@@ -47,6 +47,9 @@ export function ProductVariantPanel({ product, categoryName }: Props) {
   const hasVariants = product.packagingOptions.length > 0;
   const keySpecs = product.specs.slice(0, KEY_SPEC_LIMIT);
   const hasMoreSpecs = product.specs.length > KEY_SPEC_LIMIT;
+  const hasTechnicalSection = Boolean(
+    product.composition || product.usage || product.warning || product.certifications.length,
+  );
   const usp = shortUsp(product.shortDescription || product.longDescription || "");
 
   const activeImageUrl = selectedOption?.variantImage ?? product.heroImage;
@@ -140,12 +143,12 @@ export function ProductVariantPanel({ product, categoryName }: Props) {
                   </dd>
                 </div>
               ))}
-              {(hasMoreSpecs || product.composition) && (
+              {hasTechnicalSection && (hasMoreSpecs || product.composition) && (
                 <a
                   href="#thong-so"
                   className="inline-flex text-sm font-semibold text-primary-dark underline-offset-2 hover:underline"
                 >
-                  Xem đầy đủ thông số & hướng dẫn
+                  {product.usage ? "Xem đầy đủ thông số & hướng dẫn" : "Xem đầy đủ thông số"}
                 </a>
               )}
             </Card>

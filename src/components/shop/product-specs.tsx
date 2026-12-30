@@ -70,7 +70,7 @@ export function ProductSpecs({ product }: Props) {
   return (
     <div className="space-y-6">
       {/* Mobile accordion */}
-      <div className="space-y-3 md:hidden">
+      <div className={cn("space-y-3 md:hidden", sections.length === 0 && "hidden")}>
         {sections.map(({ id, icon: Icon, title, body, tone }) => {
           const isOpen = open[id];
           return (
@@ -123,7 +123,14 @@ export function ProductSpecs({ product }: Props) {
       </div>
 
       {/* Desktop / tablet grid */}
-      <div className="hidden gap-4 md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+      <div
+        className={cn(
+          "hidden gap-4 md:gap-5",
+          sections.length > 0 && "md:grid",
+          sections.length > 1 && "md:grid-cols-2",
+          sections.length > 2 && "lg:grid-cols-3",
+        )}
+      >
         {sections.map(({ icon: Icon, title, body, tone }) => (
           <Card key={title} className="h-full space-y-3">
             <div className="flex items-center gap-3">
