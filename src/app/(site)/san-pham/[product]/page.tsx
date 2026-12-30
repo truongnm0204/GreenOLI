@@ -18,6 +18,7 @@ import {
   getRelatedProducts,
 } from "@/data/products";
 import { getCategoryBySlug } from "@/data/categories";
+import { HERO_SPEC_LIMIT } from "@/lib/product-spec-limit";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema, productSchema } from "@/lib/json-ld";
 
@@ -62,6 +63,7 @@ export default async function ProductPage({
   const hasCompare = (product.packagingOptions ?? []).length >= 2;
 
   const technicalParts = [
+    product.specs.length > HERO_SPEC_LIMIT && "thông số",
     product.composition && "thành phần",
     product.usage && "cách dùng",
     product.warning && "lưu ý an toàn",
